@@ -1,224 +1,304 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recomendador de Libros</title>
-<meta name="description" content="Descubrí tu próxima lectura entre más de 60 libros, sin registro y sin conexión.">
+<meta name="description" content="Catálogo local de libros con buscador, filtros, mi lista y recomendaciones por similitud.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0B0F19;color:#E6EDF7;line-height:1.5}
-a{color:#38BDF8}header{padding:2.5rem 1rem 1rem;text-align:center;background:radial-gradient(700px 300px at 50% -50px,rgba(56,189,248,.25),transparent)}
-h1{margin:.2rem 0;font-size:clamp(1.9rem,5vw,3rem)}h1 span{color:#34D399}.sub{color:#9FB0C3;max-width:640px;margin:.5rem auto}
-main{max-width:1180px;margin:auto;padding:1rem}
-.panel{background:#121A2C;border:1px solid #22304D;border-radius:16px;padding:1rem;margin-bottom:1rem}
-.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.7rem}
-label{font-size:.82rem;color:#9FB0C3;display:block;margin-bottom:.25rem}
-input,select{width:100%;padding:.7rem;border-radius:10px;border:1px solid #2A3B5C;background:#0B0F19;color:#E6EDF7;font:inherit}
-.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.9rem}
-button{cursor:pointer;border:1px solid #2A3B5C;background:#16233C;color:#E6EDF7;padding:.6rem 1rem;border-radius:999px;font:inherit}
-button:hover{border-color:#38BDF8}.primary{background:linear-gradient(90deg,#0284C7,#059669);border:0;font-weight:700}
-button.active{background:#0E3A4D;border-color:#38BDF8;color:#BAE6FD}
-.stats{color:#9FB0C3;font-size:.92rem}
-#sorpresa{display:none;border-color:#059669;background:linear-gradient(135deg,#10243A,#0C2B25)}
-#sorpresa.show{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
-.card{background:#121A2C;border:1px solid #22304D;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.55rem}
-.cover{height:110px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;position:relative}
-.cover b{position:absolute;bottom:.45rem;right:.7rem;font-size:.8rem;letter-spacing:.12em;opacity:.9}
-.card h3{margin:0;font-size:1.08rem;line-height:1.3}.autor{color:#7DD3FC;margin:0}
-.meta{color:#9FB0C3;font-size:.86rem}.desc{color:#CBD5E1;margin:0;flex:1}
-.tag{display:inline-block;background:#162A44;color:#BAE6FD;padding:.12rem .55rem;border-radius:999px;font-size:.78rem}
-.actions{display:flex;gap:.5rem}.actions button{flex:1;padding:.5rem .4rem;font-size:.9rem}
-.empty{text-align:center;color:#9FB0C3;padding:3rem 1rem}
-footer{text-align:center;color:#7C8DA6;padding:2rem 1rem;font-size:.9rem}
-:focus-visible{outline:2px solid #38BDF8;outline-offset:2px}
-@media(max-width:800px){.controls{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.controls{grid-template-columns:1fr}}
+:root{--bg:#f6f3ec;--card:#fffdf8;--ink:#22201b;--muted:#6b665b;--line:#e3dccb;--accent:#7c3a2d;--accent2:#205e63;--chip:#efe9da;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:2rem 1rem 1.6rem}
+.wrap{max-width:1180px;margin:0 auto;padding:0 1rem}
+header .wrap{padding:0}
+h1{margin:0 0 .35rem;font-size:clamp(1.7rem,4vw,2.6rem);letter-spacing:-.02em}
+.sub{margin:0;opacity:.93;max-width:46rem}
+.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.badges span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:.25rem .65rem;border-radius:999px;font-size:.85rem}
+main{padding:1.2rem 0 3rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(60,50,20,.05)}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr;gap:.7rem}
+label{font-size:.8rem;font-weight:650;color:var(--muted);display:block;margin-bottom:.25rem;text-transform:uppercase;letter-spacing:.04em}
+input,select,button{font:inherit}
+input[type=search],select{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:1px}
+.tabs,.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.5rem .9rem;font-weight:600}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{padding:.32rem .65rem;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem}
+.stat{background:var(--chip);border-radius:12px;padding:.8rem}
+.stat b{display:block;font-size:1.45rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.85rem}
+.bar-row{display:grid;grid-template-columns:170px 1fr 36px;gap:.6rem;align-items:center;font-size:.88rem;margin:.3rem 0}
+.bar{height:10px;background:#e9e2d0;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+h2{margin:.2rem 0 .8rem;font-size:1.25rem}
+.count{color:var(--muted);margin:.4rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 10px rgba(60,50,20,.05)}
+.spine{height:86px;display:flex;align-items:center;gap:.8rem;padding:.8rem 1rem;color:#fff}
+.initials{font-size:1.7rem;font-weight:800;background:rgba(255,255,255,.2);width:54px;height:54px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto}
+.spine .genre{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;opacity:.92}
+.spine .year{font-weight:750}
+.body{padding:1rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
+.body h3{margin:0;font-size:1.06rem;line-height:1.25}
+.creator{color:var(--muted);font-weight:600}
+.meta{color:var(--muted);font-size:.9rem}
+.stars{color:#d9930d;letter-spacing:.08em}
+.syn{margin:0;color:#3d3a33;flex:1}
+.why{font-size:.85rem;background:var(--chip);border-radius:10px;padding:.45rem .6rem}
+.card .actions{margin-top:.4rem}
+.more{display:block;margin:1.4rem auto 0}
+.empty{text-align:center;color:var(--muted);padding:2.5rem 1rem}
+footer{color:var(--muted);font-size:.9rem;padding:0 0 2rem}
+.sr{position:absolute;left:-9999px}
+@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}.controls>div:first-child{grid-column:1/-1}}
+@media(max-width:520px){.controls{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.bar-row{grid-template-columns:110px 1fr 30px}}
 </style>
 </head>
 <body>
-<header>
-  <div style="font-size:2.4rem" aria-hidden="true">📚</div>
-  <h1>Recomendador de <span>Libros</span></h1>
-  <p class="sub">Más de 60 lecturas reales para explorar por género, extensión y época. Sin registro, sin llaves: tus favoritos y leídos quedan guardados en este navegador.</p>
-</header>
-<main>
-  <section class="panel" aria-label="Filtros">
-    <div class="controls">
-      <div><label for="q">Buscar título o autor</label><input id="q" type="search" placeholder="Ej.: Borges, Dune, misterio…"></div>
-      <div><label for="genero">Género</label><select id="genero"><option value="">Todos</option></select></div>
-      <div><label for="extension">Extensión</label><select id="extension">
-        <option value="">Cualquiera</option><option value="corto">Corto (hasta 200 pág.)</option>
-        <option value="medio">Medio (201–400 pág.)</option><option value="largo">Largo (más de 400 pág.)</option></select></div>
-      <div><label for="epoca">Época</label><select id="epoca">
-        <option value="">Todas</option><option value="clasica">Antes de 1900</option>
-        <option value="1900">1900–1949</option><option value="1950">1950–1999</option><option value="2000">Desde 2000</option></select></div>
-    </div>
-    <div class="row">
-      <button class="primary" id="btnSorpresa" type="button">🎲 Sorprendeme</button>
-      <button id="btnFav" type="button" aria-pressed="false">♥ Solo favoritos</button>
-      <button id="btnNoLeidos" type="button" aria-pressed="false">○ Solo no leídos</button>
-      <button id="btnLimpiar" type="button">Limpiar filtros</button>
-      <span class="stats" id="stats" role="status"></span>
-    </div>
-  </section>
+<header><div class="wrap">
+<h1>📚 Recomendador de Libros</h1>
+<p class="sub">Un catálogo local y bien completo para descubrir qué leer: clásicos, novela, ciencia ficción, fantasía, policial, historia, ciencia, filosofía, autoayuda y literatura argentina, latinoamericana y española. Marcá leídos, favoritos y pendientes; el recomendador aprende de tus gustos sin pedirte ninguna clave.</p>
+<div class="badges"><span id="badgeTotal"></span><span>Sin cuentas ni claves</span><span>Funciona sin conexión una vez cargado</span><span>Tu lista queda en este navegador</span></div>
+</div></header>
+<main class="wrap">
+<section class="panel" aria-label="Buscador y filtros">
+<div class="controls">
+<div><label for="q">Buscar por título o autor</label><input id="q" type="search" placeholder="Ej.: Borges, Dune, Rayuela…" autocomplete="off"></div>
+<div><label for="fGenre">Género</label><select id="fGenre"></select></div>
+<div><label for="fPeriod">Época</label><select id="fPeriod"></select></div>
+<div><label for="fAmount">Extensión</label><select id="fAmount"></select></div>
+<div><label for="fRating">Valoración mínima</label><select id="fRating"><option value="0">Todas</option><option value="3">3★ o más</option><option value="4">4★ o más</option><option value="5">Solo 5★</option></select></div>
+<div><label for="sort">Ordenar por</label><select id="sort"><option value="rating">Valoración</option><option value="title">Título A–Z</option><option value="creator">Autor A–Z</option><option value="yearDesc">Año: más nuevo</option><option value="yearAsc">Año: más viejo</option><option value="amountAsc">Extensión: menor</option><option value="amountDesc">Extensión: mayor</option></select></div>
+</div>
+<div class="tabs" role="group" aria-label="Ver">
+<button data-tab="todos" aria-pressed="true">Todos</button>
+<button data-tab="lista" aria-pressed="false">Mi lista</button>
+<button data-tab="done" aria-pressed="false">Leídos</button>
+<button data-tab="fav" aria-pressed="false">Favoritos</button>
+<button data-tab="want" aria-pressed="false">Quiero leer</button>
+</div>
+<div class="actions">
+<button id="surprise" class="primary">🎲 Sorprendeme</button>
+<button id="recoFav">✨ Recomendame según mis favoritos</button>
+<button id="exportBtn">⬇ Exportar mi lista (JSON)</button>
+<button id="importBtn">⬆ Importar JSON</button>
+<input id="importFile" class="sr" type="file" accept="application/json,.json">
+<button id="clearBtn">Borrar mi lista</button>
+<button id="resetBtn">Limpiar filtros</button>
+</div>
+<p class="count" id="msg" role="status" aria-live="polite"></p>
+</section>
 
-  <section class="panel" id="sorpresa" aria-live="polite"></section>
-  <section class="grid" id="grid" aria-label="Resultados"></section>
-  <p class="empty" id="empty" hidden>Ningún libro coincide con esos filtros. Probá ampliar la búsqueda.</p>
+<section class="panel" id="recoPanel" hidden>
+<h2 id="recoTitle">Recomendaciones</h2>
+<p class="count" id="recoSub"></p>
+<div class="grid" id="recoGrid"></div>
+</section>
+
+<section class="panel" aria-label="Estadísticas">
+<h2>📊 Estadísticas</h2>
+<div class="stats" id="stats"></div>
+<h3 style="margin:1rem 0 .4rem">Géneros en el catálogo</h3>
+<div id="genreBars"></div>
+</section>
+
+<p class="count" id="resultCount"></p>
+<section class="grid" id="grid" aria-label="Catálogo"></section>
+<div class="empty" id="empty" hidden>No hay resultados con esos filtros. Probá limpiar la búsqueda o cambiar de pestaña.</div>
+<button class="more primary" id="moreBtn" hidden>Mostrar más</button>
 </main>
-<footer>Catálogo local embebido · Funciona sin conexión una vez cargada la página · Favoritos y leídos en localStorage</footer>
-
+<footer class="wrap">Catálogo local con sinopsis breves escritas para esta página. Las valoraciones son orientativas y las extensiones aproximadas. Sin cuentas ni claves: tus marcas se guardan solo en tu navegador (localStorage) y podés exportarlas en JSON.</footer>
 <script>
 "use strict";
-// [título, autor, género, año, páginas aprox., descripción breve propia, emoji]
-const LIBROS=[
-["Cien años de soledad","Gabriel García Márquez","Novela",1967,471,"Saga de la familia Buendía en Macondo, entre amores, guerras y prodigios.","🦋"],
-["Don Quijote de la Mancha","Miguel de Cervantes","Clásicos",1605,1072,"Un hidalgo lector de caballerías sale a desfacer entuertos con Sancho Panza.","⚔️"],
-["1984","George Orwell","Ciencia ficción",1949,328,"Un régimen totalitario vigila hasta el pensamiento de sus ciudadanos.","👁️"],
-["Rebelión en la granja","George Orwell","Clásicos",1945,112,"Fábula política sobre el poder contada con animales de granja.","🐷"],
-["Un mundo feliz","Aldous Huxley","Ciencia ficción",1932,268,"Una sociedad diseñada para el placer renuncia a la libertad y al dolor.","🧪"],
-["Fahrenheit 451","Ray Bradbury","Ciencia ficción",1953,256,"Bomberos que queman libros en una sociedad que teme las ideas.","🔥"],
-["Dune","Frank Herbert","Ciencia ficción",1965,688,"Lucha por el planeta desierto Arrakis y su especia, clave del universo.","🏜️"],
-["Fundación","Isaac Asimov","Ciencia ficción",1951,255,"Un matemático intenta acortar la caída de un imperio galáctico.","🌌"],
-["El nombre del viento","Patrick Rothfuss","Fantasía",2007,880,"Kvothe narra su paso de niño prodigio a leyenda temida.","🎵"],
-["El señor de los anillos","J. R. R. Tolkien","Fantasía",1954,1178,"Frodo y la Comunidad viajan para destruir el Anillo Único.","💍"],
-["El hobbit","J. R. R. Tolkien","Fantasía",1937,310,"Bilbo Bolsón se suma a enanos y a Gandalf en busca de un tesoro.","🐉"],
-["Juego de tronos","George R. R. Martin","Fantasía",1996,694,"Casas nobles se disputan el Trono de Hierro mientras se acerca el invierno.","👑"],
-["La sombra del viento","Carlos Ruiz Zafón","Misterio y thriller",2001,576,"Un joven barcelonés sigue la pista de un autor borrado de la historia.","🌫️"],
-["El código Da Vinci","Dan Brown","Misterio y thriller",2003,454,"Un asesinato en el Louvre abre una caza de símbolos y secretos.","🔎"],
-["Diez negritos","Agatha Christie","Misterio y thriller",1939,272,"Diez desconocidos quedan aislados en una isla y empiezan a morir.","🏝️"],
-["Asesinato en el Orient Express","Agatha Christie","Misterio y thriller",1934,256,"Poirot investiga un crimen en un tren detenido por la nieve.","🚂"],
-["El silencio de los corderos","Thomas Harris","Misterio y thriller",1988,352,"Una agente novata busca ayuda en un asesino brillante y peligroso.","🦋"],
-["Drácula","Bram Stoker","Terror",1897,418,"Cartas y diarios reconstruyen la llegada del conde a Inglaterra.","🧛"],
-["Frankenstein","Mary Shelley","Terror",1818,280,"Un científico crea vida y abandona a su criatura a su suerte.","⚡"],
-["It","Stephen King","Terror",1986,1138,"Un grupo de amigos enfrenta de adultos el mal que los marcó de niños.","🎈"],
-["El resplandor","Stephen King","Terror",1977,447,"Un hotel vacío de invierno potencia la locura de su cuidador.","🏨"],
-["Orgullo y prejuicio","Jane Austen","Romance",1813,432,"Elizabeth Bennet y el señor Darcy chocan entre orgullo y prejuicios.","💌"],
-["Jane Eyre","Charlotte Brontë","Romance",1847,500,"Una institutriz huérfana defiende su independencia y su amor.","🌿"],
-["Cumbres borrascosas","Emily Brontë","Romance",1847,416,"Amor y venganza se heredan en una casa azotada por el viento.","🌩️"],
-["Ana Karenina","León Tolstói","Clásicos",1878,864,"Pasión, familia y sociedad en la Rusia imperial.","🚉"],
-["Crimen y castigo","Fiódor Dostoievski","Clásicos",1866,671,"Un estudiante comete un crimen y se hunde en la culpa.","🪓"],
-["Los miserables","Victor Hugo","Clásicos",1862,1463,"Jean Valjean busca redención perseguido por la ley y la pobreza.","🇫🇷"],
-["Moby Dick","Herman Melville","Aventura",1851,635,"El capitán Ahab persigue obsesivamente a la ballena blanca.","🐋"],
-["La isla del tesoro","Robert Louis Stevenson","Aventura",1883,292,"Mapas, piratas y un tesoro enterrado en una isla lejana.","🏴‍☠️"],
-["Veinte mil leguas de viaje submarino","Julio Verne","Aventura",1870,448,"El capitán Nemo recorre los océanos en el Nautilus.","🦑"],
-["El conde de Montecristo","Alejandro Dumas","Aventura",1844,1276,"Traición, prisión y una venganza planeada durante años.","💎"],
-["Rayuela","Julio Cortázar","Novela",1963,600,"Novela que puede leerse en distinto orden entre París y Buenos Aires.","🧩"],
-["Ficciones","Jorge Luis Borges","Novela",1944,203,"Cuentos de laberintos, espejos y bibliotecas infinitas.","📖"],
-["El Aleph","Jorge Luis Borges","Novela",1949,224,"Relatos donde el infinito cabe en un punto o en un instante.","✨"],
-["Pedro Páramo","Juan Rulfo","Novela",1955,124,"Un hijo busca a su padre en un pueblo habitado por murmullos.","🌵"],
-["La casa de los espíritus","Isabel Allende","Novela",1982,433,"Tres generaciones de mujeres en un país sacudido por la política.","🏠"],
-["Como agua para chocolate","Laura Esquivel","Romance",1989,246,"Recetas y emociones se mezclan en una historia de amor prohibido.","🍫"],
-["El amor en los tiempos del cólera","Gabriel García Márquez","Romance",1985,348,"Un amor espera más de medio siglo para volver a intentarlo.","❤️"],
-["La tregua","Mario Benedetti","Romance",1960,192,"Diario íntimo de un viudo que vuelve a enamorarse tarde.","📓"],
-["El túnel","Ernesto Sabato","Novela",1948,160,"Un pintor confiesa el crimen que nació de su obsesión.","🕳️"],
-["Sobre héroes y tumbas","Ernesto Sabato","Novela",1961,512,"Buenos Aires, una familia decadente y una historia de amor oscura.","🌃"],
-["Los detectives salvajes","Roberto Bolaño","Novela",1998,609,"Poetas jóvenes buscan a una escritora desaparecida en México.","🔦"],
-["2666","Roberto Bolaño","Novela",2004,1119,"Crímenes, literatura y desierto en una novela monumental póstuma.","🌵"],
-["Sapiens","Yuval Noah Harari","Ensayo",2011,443,"Cómo el Homo sapiens pasó de animal menor a dominar el planeta.","🧠"],
-["Homo Deus","Yuval Noah Harari","Ensayo",2015,448,"Qué podría buscar la humanidad tras vencer hambre, peste y guerra.","🤖"],
-["Breve historia del tiempo","Stephen Hawking","Ensayo",1988,256,"El universo explicado para lectores sin formación científica.","🔭"],
-["El gen egoísta","Richard Dawkins","Ensayo",1976,360,"La evolución mirada desde los genes y sus estrategias.","🧬"],
-["Pensar rápido, pensar despacio","Daniel Kahneman","Ensayo",2011,499,"Dos sistemas mentales explican aciertos y sesgos al decidir.","💭"],
-["El principito","Antoine de Saint-Exupéry","Clásicos",1943,96,"Un piloto conoce a un niño llegado de un asteroide diminuto.","🌹"],
-["El alquimista","Paulo Coelho","Novela",1988,208,"Un pastor andaluz viaja en busca de un tesoro y de su leyenda.","🐑"],
-["El diario de Ana Frank","Ana Frank","Biografía",1947,283,"Diario de una adolescente escondida durante la ocupación nazi.","🕯️"],
-["Steve Jobs","Walter Isaacson","Biografía",2011,656,"Vida del cofundador de Apple, genio y personaje difícil.","🍎"],
-["Yo soy Malala","Malala Yousafzai","Biografía",2013,320,"Una joven defiende la educación de las niñas pese al atentado talibán.","🎓"],
-["La ladrona de libros","Markus Zusak","Novela",2005,552,"La Muerte narra la historia de una niña que roba libros en la guerra.","📕"],
-["El niño con el pijama de rayas","John Boyne","Novela",2006,216,"Amistad infantil a ambos lados de la alambrada de un campo nazi.","👦"],
-["Matar a un ruiseñor","Harper Lee","Novela",1960,336,"Una niña mira el racismo de su pueblo y la defensa de su padre abogado.","🐦"],
-["El gran Gatsby","F. Scott Fitzgerald","Clásicos",1925,180,"Fiestas, riqueza y un amor imposible en los años veinte.","🥂"],
-["En el camino","Jack Kerouac","Novela",1957,307,"Viajes, jazz y carretera en la América beat.","🛣️"],
-["El coronel no tiene quien le escriba","Gabriel García Márquez","Novela",1961,112,"Un coronel retirado espera una pensión que nunca llega.","✉️"],
-["La metamorfosis","Franz Kafka","Clásicos",1915,96,"Gregorio Samsa despierta convertido en un insecto monstruoso.","🪲"],
-["El extranjero","Albert Camus","Clásicos",1942,159,"Un hombre indiferente comete un crimen bajo el sol de Argel.","☀️"],
-["Ulises","James Joyce","Clásicos",1922,730,"Un día entero en Dublín contado con todas las técnicas narrativas.","🇮🇪"],
-["Guerra y paz","León Tolstói","Clásicos",1869,1225,"Familias aristocráticas rusas entre salones y batallas napoleónicas.","🎖️"],
-["Harry Potter y la piedra filosofal","J. K. Rowling","Fantasía",1997,309,"Un niño descubre que es mago y entra a Hogwarts.","🪄"],
-["Las crónicas de Narnia: El león, la bruja y el armario","C. S. Lewis","Fantasía",1950,206,"Cuatro hermanos cruzan un armario hacia un reino helado.","🦁"],
-["Neuromante","William Gibson","Ciencia ficción",1984,271,"Un hacker caído en desgracia acepta un último trabajo imposible.","💾"],
-["Los juegos del hambre","Suzanne Collins","Ciencia ficción",2008,374,"Katniss se ofrece voluntaria para un espectáculo mortal televisado.","🏹"],
-["El marciano","Andy Weir","Ciencia ficción",2011,384,"Un astronauta solo en Marte improvisa para sobrevivir.","🚀"],
-["Proyecto Hail Mary","Andy Weir","Ciencia ficción",2021,476,"Un profesor despierta sin memoria en una nave que debe salvar la Tierra.","🛸"],
-["La chica del tren","Paula Hawkins","Misterio y thriller",2015,395,"Una pasajera obsesionada con una casa presencia algo inquietante.","🚆"],
-["Perdida","Gillian Flynn","Misterio y thriller",2012,432,"La desaparición de una esposa convierte al marido en sospechoso.","💍"]
-].map((b,i)=>({id:i,titulo:b[0],autor:b[1],genero:b[2],anio:b[3],paginas:b[4],desc:b[5],emoji:b[6]}));
-
+const CONFIG={"kind": "libros", "key": "recomendadorLibrosV1", "title": "Recomendador de Libros", "plural": "libros", "creator": "Autor", "creatorKey": "autor", "unit": "págs.", "done": "Leído", "donePl": "Leídos", "doneKey": "leido", "want": "Quiero leer", "wantKey": "quieroLeer", "file": "mi-lista-de-libros.json"};
+const DATA=[["Don Quijote de la Mancha","Miguel de Cervantes",1605,"Clásico",1050,5,"Un hidalgo idealista sale a vivir aventuras de caballería con Sancho Panza."],["Orgullo y prejuicio","Jane Austen",1813,"Clásico",432,5,"Elizabeth Bennet desafía prejuicios sociales y amorosos en la Inglaterra rural."],["Cumbres borrascosas","Emily Brontë",1847,"Clásico",416,5,"Amor obsesivo y venganza entre Heathcliff y Catherine en los páramos."],["Jane Eyre","Charlotte Brontë",1847,"Clásico",624,5,"Una huérfana firme busca dignidad, trabajo y amor sin renunciar a sí misma."],["Moby Dick","Herman Melville",1851,"Clásico",720,5,"El capitán Ahab persigue obsesivamente a la ballena blanca."],["Madame Bovary","Gustave Flaubert",1857,"Clásico",368,5,"Emma Bovary busca escapar de una vida provinciana que la asfixia."],["Los miserables","Victor Hugo",1862,"Clásico",1463,5,"Jean Valjean intenta redimirse en una Francia marcada por la injusticia."],["Crimen y castigo","Fiódor Dostoievski",1866,"Clásico",671,5,"Raskólnikov comete un crimen y se hunde en culpa y delirio."],["Guerra y paz","León Tolstói",1869,"Clásico",1225,5,"Familias rusas atraviesan amor, guerra y cambio durante las campañas napoleónicas."],["Ana Karenina","León Tolstói",1878,"Clásico",864,5,"Una pasión prohibida choca con las normas de la alta sociedad rusa."],["Las aventuras de Tom Sawyer","Mark Twain",1876,"Clásico",274,4,"Tom Sawyer vive travesuras y aventuras junto al río Misisipi."],["La isla del tesoro","Robert Louis Stevenson",1883,"Clásico",311,5,"Jim Hawkins viaja en busca de un tesoro entre piratas inolvidables."],["El retrato de Dorian Gray","Oscar Wilde",1890,"Clásico",254,5,"Un joven conserva su belleza mientras su retrato carga su corrupción."],["Drácula","Bram Stoker",1897,"Clásico",418,5,"Un conde vampiro viaja a Inglaterra y un grupo intenta detenerlo."],["El corazón de las tinieblas","Joseph Conrad",1899,"Clásico",160,5,"Un viaje fluvial al Congo revela la violencia del colonialismo."],["La metamorfosis","Franz Kafka",1915,"Clásico",112,5,"Gregor Samsa despierta convertido en insecto y su familia se aleja."],["Ulises","James Joyce",1922,"Clásico",730,5,"Un día en Dublín se convierte en una odisea interior y lingüística."],["El gran Gatsby","F. Scott Fitzgerald",1925,"Clásico",180,5,"Gatsby persigue un amor y un sueño de riqueza en los años veinte."],["Al faro","Virginia Woolf",1927,"Clásico",209,5,"Una familia y el paso del tiempo se miran desde conciencias cambiantes."],["Un mundo feliz","Aldous Huxley",1932,"Clásico",311,5,"Una sociedad placentera y controlada elimina libertad y profundidad."],["1984","George Orwell",1949,"Clásico",328,5,"Winston Smith vive bajo vigilancia total de un régimen opresivo."],["Rebelión en la granja","George Orwell",1945,"Clásico",112,5,"Animales que se rebelan descubren cómo el poder se corrompe."],["El extranjero","Albert Camus",1942,"Clásico",123,5,"Meursault enfrenta el absurdo tras cometer un crimen en Argel."],["El principito","Antoine de Saint-Exupéry",1943,"Clásico",96,5,"Un piloto conoce a un niño de otro planeta que le enseña a mirar."],["El viejo y el mar","Ernest Hemingway",1952,"Clásico",127,5,"Un pescador anciano lucha solo contra un pez enorme."],["Matar a un ruiseñor","Harper Lee",1960,"Clásico",281,5,"Una niña observa racismo e injusticia en un pueblo del sur estadounidense."],["El guardián entre el centeno","J. D. Salinger",1951,"Clásico",277,4,"Holden Caulfield recorre Nueva York huyendo de la falsedad adulta."],["Lolita","Vladimir Nabokov",1955,"Clásico",336,5,"Un narrador obsesivo cuenta su relación abusiva con una adolescente."],["En busca del tiempo perdido","Marcel Proust",1913,"Clásico",4215,5,"La memoria involuntaria reconstruye una vida y una sociedad entera."],["Hamlet","William Shakespeare",1603,"Clásico",342,5,"El príncipe de Dinamarca duda entre venganza, locura y verdad."],["Romeo y Julieta","William Shakespeare",1597,"Clásico",288,5,"Dos jóvenes de familias enemigas se enamoran con final trágico."],["La divina comedia","Dante Alighieri",1320,"Clásico",798,5,"Dante recorre Infierno, Purgatorio y Paraíso guiado por Virgilio y Beatriz."],["La Odisea","Homero",-700,"Clásico",541,5,"Odiseo intenta volver a Ítaca tras la guerra de Troya."],["La Ilíada","Homero",-750,"Clásico",683,5,"La cólera de Aquiles marca el asedio de Troya."],["Don Juan Tenorio","José Zorrilla",1844,"Clásico",208,4,"Un seductor legendario desafía la moral y la muerte."],["Fausto","Johann Wolfgang von Goethe",1808,"Clásico",464,5,"Fausto pacta con Mefistófeles buscando conocimiento y experiencia."],["Los hermanos Karamázov","Fiódor Dostoievski",1880,"Clásico",796,5,"Tres hermanos y un parricidio exponen fe, duda y culpa."],["El conde de Montecristo","Alejandro Dumas",1844,"Clásico",1276,5,"Edmundo Dantès escapa de prisión y prepara una venganza meticulosa."],["Los tres mosqueteros","Alejandro Dumas",1844,"Clásico",700,4,"D'Artagnan se une a Athos, Porthos y Aramis en la Francia de Richelieu."],["Frankenstein","Mary Shelley",1818,"Clásico",280,5,"Victor Frankenstein crea una criatura y abandona su responsabilidad."],["El extraño caso del Dr. Jekyll y Mr. Hyde","Robert Louis Stevenson",1886,"Clásico",144,5,"Un médico divide su personalidad entre respetabilidad y violencia."],["Alicia en el país de las maravillas","Lewis Carroll",1865,"Clásico",200,5,"Alicia cae en un mundo absurdo de lógica juguetona."],["El viento en los sauces","Kenneth Grahame",1908,"Clásico",240,4,"Animales ribereños viven amistad, hogar y aventuras."],["Grandes esperanzas","Charles Dickens",1861,"Clásico",544,5,"Pip asciende socialmente mientras descubre secretos de su benefactor."],["Historia de dos ciudades","Charles Dickens",1859,"Clásico",489,5,"Londres y París se cruzan durante la Revolución francesa."],["Oliver Twist","Charles Dickens",1838,"Clásico",608,4,"Un huérfano sobrevive entre pobreza y delincuencia en Londres."],["Sentido y sensibilidad","Jane Austen",1811,"Clásico",409,4,"Dos hermanas contrastan emoción y prudencia en el amor."],["Emma","Jane Austen",1815,"Clásico",474,4,"Emma Woodhouse interviene en amores ajenos sin verse a sí misma."],["Persuasión","Jane Austen",1818,"Clásico",249,5,"Anne Elliot reencuentra al amor que rechazó años atrás."],["La letra escarlata","Nathaniel Hawthorne",1850,"Clásico",272,4,"Hester Prynne carga un estigma en una comunidad puritana."],["El nombre de la rosa","Umberto Eco",1980,"Novela",512,5,"Un monje investiga muertes misteriosas en una abadía medieval."],["El perfume","Patrick Süskind",1985,"Novela",255,5,"Grenouille, obsesionado con los olores, busca crear el perfume perfecto."],["La insoportable levedad del ser","Milan Kundera",1984,"Novela",314,5,"Amor, celos y libertad en la Praga ocupada por los soviéticos."],["Ensayo sobre la ceguera","José Saramago",1995,"Novela",352,5,"Una epidemia de ceguera desnuda la fragilidad de la civilización."],["La carretera","Cormac McCarthy",2006,"Novela",287,5,"Padre e hijo caminan por un mundo devastado buscando sobrevivir."],["Expiación","Ian McEwan",2001,"Novela",371,5,"Una mentira infantil destruye vidas y busca reparación."],["Cometas en el cielo","Khaled Hosseini",2003,"Novela",371,5,"Amistad, culpa y redención entre Kabul y el exilio."],["La vida de Pi","Yann Martel",2001,"Novela",319,4,"Un joven sobrevive en un bote con un tigre de Bengala."],["El código Da Vinci","Dan Brown",2003,"Novela",454,4,"Un simbólogo sigue pistas en obras de arte y sociedades secretas."],["Los pilares de la Tierra","Ken Follett",1989,"Novela",1076,5,"La construcción de una catedral une ambición, amor y poder medieval."],["La sombra del viento","Carlos Ruiz Zafón",2001,"Novela",565,5,"Un joven descubre un libro maldito en la Barcelona de posguerra."],["El tiempo entre costuras","María Dueñas",2009,"Novela",640,4,"Una modista madrileña se convierte en espía entre Marruecos y Madrid."],["Patria","Fernando Aramburu",2016,"Novela",646,5,"Dos familias vascas quedan rotas por la violencia de ETA."],["La catedral del mar","Ildefonso Falcones",2006,"Novela",672,4,"Arnau asciende en la Barcelona medieval mientras se levanta Santa María del Mar."],["El lector","Bernhard Schlink",1995,"Novela",218,4,"Un joven se reencuentra con su amante juzgada por crímenes nazis."],["Stoner","John Williams",1965,"Novela",288,5,"La vida discreta de un profesor revela dignidad y fracaso."],["Beloved","Toni Morrison",1987,"Novela",324,5,"Una exesclava es perseguida por el pasado y por su hija muerta."],["El color púrpura","Alice Walker",1982,"Novela",295,5,"Celie escribe cartas para sobrevivir al abuso y encontrar voz."],["Desgracia","J. M. Coetzee",1999,"Novela",220,5,"Un profesor caído en desgracia enfrenta violencia y culpa en Sudáfrica."],["La elegancia del erizo","Muriel Barbery",2006,"Novela",368,4,"Una portera culta y una niña precoz se reconocen en París."],["Tokio Blues","Haruki Murakami",1987,"Novela",384,4,"Watanabe recuerda amor, muerte y juventud en el Tokio de los sesenta."],["Kafka en la orilla","Haruki Murakami",2002,"Novela",505,4,"Un adolescente fugado y un anciano se cruzan en un mundo extraño."],["1Q84","Haruki Murakami",2009,"Novela",928,4,"Dos historias se enlazan en un Tokio con dos lunas."],["El dios de las pequeñas cosas","Arundhati Roy",1997,"Novela",321,5,"Gemelos en Kerala cargan un secreto familiar devastador."],["Middlesex","Jeffrey Eugenides",2002,"Novela",529,4,"Cal narra su identidad intersexual y la historia de su familia griega."],["La corrección","Jonathan Franzen",2001,"Novela",568,4,"Una familia estadounidense se desarma entre ambición y resentimiento."],["Libertad","Jonathan Franzen",2010,"Novela",562,4,"Matrimonio, política y culpa en la América contemporánea."],["Pastoral americana","Philip Roth",1997,"Novela",423,5,"El sueño americano de una familia se rompe en los años sesenta."],["El jilguero","Donna Tartt",2013,"Novela",864,4,"Un cuadro robado marca la vida de Theo tras un atentado."],["La amiga estupenda","Elena Ferrante",2011,"Novela",386,5,"Elena y Lila crecen entre amistad y rivalidad en Nápoles."],["Un caballero en Moscú","Amor Towles",2016,"Novela",462,5,"Un conde confinado en un hotel construye una vida plena."],["La trenza","Laetitia Colombani",2017,"Novela",208,4,"Tres mujeres en tres continentes unen sus luchas."],["El ruiseñor","Kristin Hannah",2015,"Novela",448,4,"Dos hermanas francesas resisten la ocupación nazi de modos opuestos."],["Toda la luz que no podemos ver","Anthony Doerr",2014,"Novela",531,5,"Una joven ciega y un soldado alemán se cruzan en Saint-Malo."],["El tren de los huérfanos","Christina Baker Kline",2013,"Novela",288,4,"Una anciana y una adolescente comparten un pasado de abandono."],["La casa de los espíritus","Isabel Allende",1982,"Novela",433,5,"La familia Trueba atraviesa amor, violencia y política en Chile."],["Paula","Isabel Allende",1994,"Novela",368,5,"Allende escribe a su hija enferma y recorre su memoria familiar."],["El amante","Marguerite Duras",1984,"Novela",128,4,"Una adolescente francesa vive un amor prohibido en Indochina."],["La náusea","Jean-Paul Sartre",1938,"Novela",247,4,"Roquentin descubre el absurdo de la existencia en una ciudad gris."],["El desierto de los tártaros","Dino Buzzati",1940,"Novela",216,5,"Un oficial espera toda su vida un enemigo que quizá no llegue."],["La peste","Albert Camus",1947,"Novela",320,5,"Una ciudad argelina enfrenta una epidemia y la solidaridad."],["Dune","Frank Herbert",1965,"Ciencia ficción",688,5,"Paul Atreides viaja al planeta desierto Arrakis, fuente de la especia."],["Fundación","Isaac Asimov",1951,"Ciencia ficción",255,5,"Hari Seldon predice la caída del Imperio y crea la Fundación."],["Yo, robot","Isaac Asimov",1950,"Ciencia ficción",253,5,"Relatos sobre robots y las tres leyes de la robótica."],["El fin de la eternidad","Isaac Asimov",1955,"Ciencia ficción",192,5,"Técnicos que alteran el tiempo enfrentan una paradoja mayor."],["¿Sueñan los androides con ovejas eléctricas?","Philip K. Dick",1968,"Ciencia ficción",210,5,"Deckard caza androides en una Tierra devastada."],["El hombre en el castillo","Philip K. Dick",1962,"Ciencia ficción",259,4,"Una historia alternativa donde el Eje ganó la guerra."],["Ubik","Philip K. Dick",1969,"Ciencia ficción",202,4,"La realidad se deshace tras un atentado en la Luna."],["Neuromante","William Gibson",1984,"Ciencia ficción",271,5,"Un hacker caído acepta un último trabajo imposible."],["Snow Crash","Neal Stephenson",1992,"Ciencia ficción",440,4,"Un repartidor hacker enfrenta un virus lingüístico y virtual."],["La mano izquierda de la oscuridad","Ursula K. Le Guin",1969,"Ciencia ficción",304,5,"Un enviado llega a un planeta de habitantes sin género fijo."],["Los desposeídos","Ursula K. Le Guin",1974,"Ciencia ficción",387,5,"Un físico entre dos mundos opuestos busca una teoría unificadora."],["El juego de Ender","Orson Scott Card",1985,"Ciencia ficción",324,5,"Un niño genio es entrenado para comandar contra una invasión alienígena."],["La guerra interminable","Joe Haldeman",1974,"Ciencia ficción",236,5,"Soldados viajan años luz y vuelven a una Tierra irreconocible."],["Solaris","Stanisław Lem",1961,"Ciencia ficción",204,5,"Un planeta-océano materializa recuerdos de los científicos."],["Cita con Rama","Arthur C. Clarke",1973,"Ciencia ficción",256,5,"Una nave cilíndrica alienígena entra al sistema solar."],["2001: Una odisea espacial","Arthur C. Clarke",1968,"Ciencia ficción",297,5,"Un monolito y la computadora HAL marcan la evolución humana."],["El fin de la infancia","Arthur C. Clarke",1953,"Ciencia ficción",214,5,"Alienígenas pacifican la Tierra con un propósito inquietante."],["Crónicas marcianas","Ray Bradbury",1950,"Ciencia ficción",222,5,"Humanos colonizan Marte repitiendo errores terrestres."],["Fahrenheit 451","Ray Bradbury",1953,"Ciencia ficción",158,5,"Bomberos queman libros en una sociedad que teme pensar."],["La máquina del tiempo","H. G. Wells",1895,"Ciencia ficción",118,5,"Un inventor viaja a un futuro de Eloi y Morlocks."],["La guerra de los mundos","H. G. Wells",1898,"Ciencia ficción",192,5,"Marcianos invaden Inglaterra con trípodes devastadores."],["El planeta de los simios","Pierre Boulle",1963,"Ciencia ficción",240,4,"Astronautas llegan a un mundo dominado por simios."],["La naranja mecánica","Anthony Burgess",1962,"Ciencia ficción",192,4,"Alex y su violencia son sometidos a un tratamiento estatal."],["El cuento de la criada","Margaret Atwood",1985,"Ciencia ficción",311,5,"Defred sobrevive en una teocracia que controla a las mujeres."],["Oryx y Crake","Margaret Atwood",2003,"Ciencia ficción",374,4,"Un hombre recuerda el experimento que acabó con la humanidad."],["Nunca me abandones","Kazuo Ishiguro",2005,"Ciencia ficción",288,5,"Estudiantes de un internado descubren el destino para el que fueron creados."],["Klara y el Sol","Kazuo Ishiguro",2021,"Ciencia ficción",303,4,"Una amiga artificial observa el amor humano con devoción."],["Proyecto Hail Mary","Andy Weir",2021,"Ciencia ficción",476,5,"Un astronauta amnésico debe salvar la Tierra solo en el espacio."],["El marciano","Andy Weir",2011,"Ciencia ficción",369,5,"Mark Watney sobrevive solo en Marte con ingenio y humor."],["La trilogía de los Tres Cuerpos: El problema de los tres cuerpos","Liu Cixin",2008,"Ciencia ficción",416,5,"Física, historia china y un primer contacto alienígena se entrelazan."],["El bosque oscuro","Liu Cixin",2008,"Ciencia ficción",512,5,"La humanidad se prepara ante una flota alienígena lejana."],["Hyperion","Dan Simmons",1989,"Ciencia ficción",482,5,"Siete peregrinos cuentan sus historias camino al Alcaudón."],["El nombre del viento","Patrick Rothfuss",2007,"Fantasía",662,5,"Kvothe narra su paso de huérfano a leyenda arcanista."],["El temor de un hombre sabio","Patrick Rothfuss",2011,"Fantasía",994,5,"Kvothe sigue su formación entre peligros, música y secretos."],["El hobbit","J. R. R. Tolkien",1937,"Fantasía",310,5,"Bilbo Bolsón viaja con enanos y Gandalf hacia un dragón."],["El Señor de los Anillos: La Comunidad del Anillo","J. R. R. Tolkien",1954,"Fantasía",423,5,"Frodo inicia el viaje para destruir el Anillo Único."],["El Señor de los Anillos: Las dos torres","J. R. R. Tolkien",1954,"Fantasía",352,5,"La Comunidad se divide mientras la guerra crece en Rohan y Gondor."],["El Señor de los Anillos: El retorno del Rey","J. R. R. Tolkien",1955,"Fantasía",416,5,"La batalla final decide el destino de la Tierra Media."],["El Silmarillion","J. R. R. Tolkien",1977,"Fantasía",365,4,"Mitos de creación y guerras antiguas de la Tierra Media."],["Juego de tronos","George R. R. Martin",1996,"Fantasía",694,5,"Casas nobles disputan el Trono de Hierro en Poniente."],["Choque de reyes","George R. R. Martin",1998,"Fantasía",761,5,"La guerra de los cinco reyes desangra los Siete Reinos."],["Tormenta de espadas","George R. R. Martin",2000,"Fantasía",973,5,"Bodas, traiciones y batallas cambian Poniente para siempre."],["Harry Potter y la piedra filosofal","J. K. Rowling",1997,"Fantasía",309,5,"Harry descubre que es mago y entra a Hogwarts."],["Harry Potter y la cámara secreta","J. K. Rowling",1998,"Fantasía",341,4,"Una cámara oculta amenaza a los alumnos de Hogwarts."],["Harry Potter y el prisionero de Azkaban","J. K. Rowling",1999,"Fantasía",435,5,"Sirius Black escapa y el pasado de Harry se aclara."],["Harry Potter y el cáliz de fuego","J. K. Rowling",2000,"Fantasía",636,5,"Harry compite en un torneo mortal entre escuelas de magia."],["Harry Potter y la Orden del Fénix","J. K. Rowling",2003,"Fantasía",766,4,"Voldemort volvió y el Ministerio lo niega."],["Harry Potter y el misterio del príncipe","J. K. Rowling",2005,"Fantasía",607,5,"Dumbledore prepara a Harry revelando el pasado de Voldemort."],["Harry Potter y las reliquias de la Muerte","J. K. Rowling",2007,"Fantasía",759,5,"Harry busca horrocruxes para el enfrentamiento final."],["Las crónicas de Narnia: El león, la bruja y el armario","C. S. Lewis",1950,"Fantasía",206,5,"Cuatro niños entran a Narnia y ayudan a Aslan."],["Un mago de Terramar","Ursula K. Le Guin",1968,"Fantasía",183,5,"Ged aprende magia y enfrenta la sombra que liberó."],["El color de la magia","Terry Pratchett",1983,"Fantasía",288,4,"Rincewind y Dosflores recorren el Mundodisco con caos."],["¡Guardias! ¡Guardias!","Terry Pratchett",1989,"Fantasía",320,5,"La Guardia de Ankh-Morpork enfrenta un dragón y una conspiración."],["American Gods","Neil Gaiman",2001,"Fantasía",465,4,"Sombra recorre EE. UU. entre dioses viejos y nuevos."],["Neverwhere","Neil Gaiman",1996,"Fantasía",370,4,"Richard cae al Londres de abajo, oculto bajo la ciudad."],["Stardust","Neil Gaiman",1999,"Fantasía",256,4,"Tristan busca una estrella caída en un reino mágico."],["El camino de los reyes","Brandon Sanderson",2010,"Fantasía",1007,5,"Kaladin, Shallan y Dalinar en un mundo de tormentas y esquirlas."],["Palabras radiantes","Brandon Sanderson",2014,"Fantasía",1087,5,"Los Caballeros Radiantes empiezan a renacer en Roshar."],["Nacidos de la bruma: El imperio final","Brandon Sanderson",2006,"Fantasía",541,5,"Una banda de ladrones intenta derrocar al Lord Legislador."],["La rueda del tiempo: El ojo del mundo","Robert Jordan",1990,"Fantasía",782,4,"Rand y sus amigos huyen de fuerzas oscuras hacia Tar Valon."],["Elantris","Brandon Sanderson",2005,"Fantasía",622,4,"Una ciudad de dioses caídos esconde una maldición."],["La historia interminable","Michael Ende",1979,"Fantasía",440,5,"Bastian entra al libro que lee para salvar Fantasía."],["Momo","Michael Ende",1973,"Fantasía",256,5,"Una niña enfrenta a los ladrones del tiempo."],["La princesa prometida","William Goldman",1973,"Fantasía",493,5,"Amor, esgrima y venganza en una aventura con humor."],["Coraline","Neil Gaiman",2002,"Fantasía",162,5,"Coraline descubre una puerta a una versión siniestra de su casa."],["El océano al final del camino","Neil Gaiman",2013,"Fantasía",181,4,"Un hombre recuerda un peligro sobrenatural de su infancia."],["El sabueso de los Baskerville","Arthur Conan Doyle",1902,"Policial",256,5,"Sherlock Holmes investiga una leyenda y una muerte en los páramos."],["Estudio en escarlata","Arthur Conan Doyle",1887,"Policial",188,4,"Holmes y Watson se conocen en su primer caso juntos."],["Asesinato en el Orient Express","Agatha Christie",1934,"Policial",274,5,"Poirot interroga a los pasajeros tras un crimen en el tren."],["Diez negritos","Agatha Christie",1939,"Policial",272,5,"Diez invitados en una isla mueren uno a uno."],["El asesinato de Roger Ackroyd","Agatha Christie",1926,"Policial",312,5,"Poirot resuelve un caso con un giro narrativo célebre."],["Muerte en el Nilo","Agatha Christie",1937,"Policial",333,4,"Un crucero por el Nilo se convierte en escenario de asesinato."],["El halcón maltés","Dashiell Hammett",1930,"Policial",217,5,"Sam Spade busca una estatua codiciada entre mentirosos."],["El sueño eterno","Raymond Chandler",1939,"Policial",231,5,"Philip Marlowe investiga chantaje en Los Ángeles corrupto."],["Adiós, muñeca","Raymond Chandler",1940,"Policial",292,4,"Marlowe sigue a un exconvicto que busca a su antigua novia."],["El cartero siempre llama dos veces","James M. Cain",1934,"Policial",116,4,"Pasión y crimen en un restaurante de carretera."],["Perdida","Gillian Flynn",2012,"Policial",415,4,"Una esposa desaparece y el matrimonio revela su lado oscuro."],["La chica del tren","Paula Hawkins",2015,"Policial",336,4,"Una mujer observa una casa desde el tren y se enreda en un crimen."],["Los hombres que no amaban a las mujeres","Stieg Larsson",2005,"Policial",672,5,"Blomkvist y Lisbeth Salander investigan una desaparición antigua."],["La chica que soñaba con una cerilla y un bidón de gasolina","Stieg Larsson",2006,"Policial",752,4,"Lisbeth es acusada de asesinato y huye mientras investiga."],["El silencio de los corderos","Thomas Harris",1988,"Policial",338,5,"Clarice Starling consulta a Hannibal Lecter para atrapar a un asesino."],["El dragón rojo","Thomas Harris",1981,"Policial",348,4,"Will Graham persigue a un asesino con ayuda de Lecter."],["Mystic River","Dennis Lehane",2001,"Policial",416,5,"Tres amigos de infancia se reencuentran por un asesinato."],["Shutter Island","Dennis Lehane",2003,"Policial",369,4,"Un agente investiga una desaparición en un hospital psiquiátrico insular."],["La verdad sobre el caso Harry Quebert","Joël Dicker",2012,"Policial",672,4,"Un escritor investiga a su mentor acusado de un crimen antiguo."],["El psicoanalista","John Katzenbach",2002,"Policial",528,4,"Un psicoanalista recibe una carta que lo obliga a jugar por su vida."],["El secreto de sus ojos","Eduardo Sacheri",2005,"Policial",320,5,"Un empleado judicial recuerda un crimen y un amor no dicho."],["Tuya","Claudia Piñeiro",2005,"Policial",176,4,"Una mujer descubre la infidelidad de su marido y un crimen."],["Las viudas de los jueves","Claudia Piñeiro",2005,"Policial",320,4,"Un country cerrado esconde muertes y apariencias."],["Betibú","Claudia Piñeiro",2010,"Policial",320,4,"Una escritora vuelve al periodismo policial en un barrio cerrado."],["Catedrales","Claudia Piñeiro",2020,"Policial",336,5,"Una familia marcada por un crimen y el fanatismo religioso."],["Operación Masacre","Rodolfo Walsh",1957,"Policial",240,5,"Investigación pionera sobre fusilamientos clandestinos en 1956."],["¿Acaso no matan a los caballos?","Horace McCoy",1935,"Policial",144,4,"Un maratón de baile en la Depresión se vuelve mortal."],["El largo adiós","Raymond Chandler",1953,"Policial",379,5,"Marlowe ayuda a un amigo y queda atrapado en una red de mentiras."],["La dalia negra","James Ellroy",1987,"Policial",352,4,"Dos policías obsesionados con el asesinato de Elizabeth Short."],["L.A. Confidential","James Ellroy",1990,"Policial",496,5,"Corrupción policial y crimen en Los Ángeles de los cincuenta."],["El talento de Mr. Ripley","Patricia Highsmith",1955,"Policial",272,5,"Tom Ripley envidia y suplanta la vida de Dickie Greenleaf."],["Extraños en un tren","Patricia Highsmith",1950,"Policial",281,4,"Dos desconocidos pactan intercambiar asesinatos."],["A sangre fría","Truman Capote",1966,"Policial",343,5,"Reconstrucción del asesinato de la familia Clutter en Kansas."],["Sapiens: De animales a dioses","Yuval Noah Harari",2011,"Historia",496,5,"Cómo Homo sapiens pasó de bandas pequeñas a imperios y capitalismo."],["Homo Deus","Yuval Noah Harari",2015,"Historia",448,4,"El futuro humano entre datos, algoritmos e inmortalidad."],["21 lecciones para el siglo XXI","Yuval Noah Harari",2018,"Historia",432,4,"Desafíos actuales de tecnología, política y sentido."],["Armas, gérmenes y acero","Jared Diamond",1997,"Historia",528,5,"Por qué unas sociedades conquistaron a otras según geografía y biología."],["Colapso","Jared Diamond",2005,"Historia",592,4,"Sociedades que fracasaron o triunfaron ante crisis ambientales."],["El mundo hasta ayer","Jared Diamond",2012,"Historia",499,4,"Qué pueden enseñar las sociedades tradicionales."],["Breve historia del mundo","Ernst Gombrich",1936,"Historia",384,5,"Historia universal contada con claridad para jóvenes y adultos."],["Una breve historia de casi todo","Bill Bryson",2003,"Ciencia",544,5,"Ciencia, cosmos y vida explicados con humor y asombro."],["La historia del arte","Ernst Gombrich",1950,"Historia",688,5,"Recorrido clásico por el arte occidental y sus transformaciones."],["Los orígenes del totalitarismo","Hannah Arendt",1951,"Historia",624,5,"Análisis del antisemitismo, imperialismo y totalitarismo."],["Eichmann en Jerusalén","Hannah Arendt",1963,"Historia",320,5,"El juicio a Eichmann y la banalidad del mal."],["El diario de Ana Frank","Ana Frank",1947,"Historia",283,5,"Una adolescente judía escribe escondida durante la ocupación nazi."],["Si esto es un hombre","Primo Levi",1947,"Historia",192,5,"Testimonio sobrio de supervivencia en Auschwitz."],["La Segunda Guerra Mundial","Antony Beevor",2012,"Historia",880,5,"Historia global del conflicto más devastador del siglo XX."],["Stalingrado","Antony Beevor",1998,"Historia",480,5,"La batalla que cambió el frente oriental narrada con detalle."],["La caída de Berlín","Antony Beevor",2002,"Historia",528,4,"Los últimos meses del Tercer Reich y la llegada soviética."],["El invierno del mundo","Ken Follett",2012,"Historia",960,4,"Familias en Europa y EE. UU. durante la Segunda Guerra Mundial."],["La caída de los gigantes","Ken Follett",2010,"Historia",1017,4,"Cinco familias atraviesan la Primera Guerra Mundial."],["SPQR: Una historia de la antigua Roma","Mary Beard",2015,"Historia",608,5,"Roma desde su fundación hasta la ciudadanía de Caracalla."],["El Mediterráneo y el mundo mediterráneo","Fernand Braudel",1949,"Historia",1200,5,"Historia de larga duración del Mediterráneo en el siglo XVI."],["La invención de la naturaleza","Andrea Wulf",2015,"Historia",560,5,"Vida de Alexander von Humboldt, pionero de la ecología."],["Breve historia del tiempo","Stephen Hawking",1988,"Ciencia",256,5,"Agujeros negros, Big Bang y tiempo para lectores no especialistas."],["El universo en una cáscara de nuez","Stephen Hawking",2001,"Ciencia",216,4,"Cosmología moderna ilustrada y accesible."],["Cosmos","Carl Sagan",1980,"Ciencia",365,5,"Viaje por el universo y la historia de la ciencia."],["El mundo y sus demonios","Carl Sagan",1995,"Ciencia",464,5,"Defensa del pensamiento crítico frente a la pseudociencia."],["Un punto azul pálido","Carl Sagan",1994,"Ciencia",429,5,"La Tierra vista desde lejos y nuestro lugar en el cosmos."],["El gen egoísta","Richard Dawkins",1976,"Ciencia",384,5,"La evolución explicada desde la perspectiva de los genes."],["El relojero ciego","Richard Dawkins",1986,"Ciencia",368,4,"Cómo la selección natural produce complejidad sin diseño."],["El origen de las especies","Charles Darwin",1859,"Ciencia",502,5,"La teoría de la evolución por selección natural."],["El viaje del Beagle","Charles Darwin",1839,"Ciencia",432,4,"Diario del viaje que cambió la biología."],["La estructura de las revoluciones científicas","Thomas Kuhn",1962,"Ciencia",264,5,"Paradigmas y cambios radicales en la ciencia."],["El emperador de todos los males","Siddhartha Mukherjee",2010,"Ciencia",592,5,"Biografía del cáncer y de su tratamiento."],["El gen: una historia personal","Siddhartha Mukherjee",2016,"Ciencia",592,5,"Herencia, genética y destino familiar."],["Pensar rápido, pensar despacio","Daniel Kahneman",2011,"Ciencia",499,5,"Dos sistemas de pensamiento y sus sesgos."],["El cisne negro","Nassim Nicholas Taleb",2007,"Ciencia",444,4,"Eventos raros de gran impacto y límites de la predicción."],["Antifrágil","Nassim Nicholas Taleb",2012,"Ciencia",519,4,"Sistemas que mejoran con el desorden y la volatilidad."],["Astrofísica para gente con prisas","Neil deGrasse Tyson",2017,"Ciencia",192,4,"El cosmos en capítulos breves y claros."],["La realidad no es lo que parece","Carlo Rovelli",2014,"Ciencia",256,4,"Gravedad cuántica de bucles explicada con poesía."],["Siete breves lecciones de física","Carlo Rovelli",2014,"Ciencia",96,5,"Física moderna en siete textos cortos y luminosos."],["El orden del tiempo","Carlo Rovelli",2017,"Ciencia",224,4,"Qué es el tiempo según la física contemporánea."],["¿Está usted de broma, Sr. Feynman?","Richard Feynman",1985,"Ciencia",350,5,"Anécdotas de un físico curioso e irreverente."],["El placer de descubrir","Richard Feynman",1999,"Ciencia",272,4,"Ciencia, incertidumbre y curiosidad según Feynman."],["La tabla periódica","Primo Levi",1975,"Ciencia",240,5,"Elementos químicos enlazados con memoria y vida."],["El hombre que confundió a su mujer con un sombrero","Oliver Sacks",1985,"Ciencia",256,5,"Casos neurológicos que revelan la mente humana."],["Despertares","Oliver Sacks",1973,"Ciencia",408,4,"Pacientes que vuelven a la conciencia con un fármaco nuevo."],["Meditaciones","Marco Aurelio",180,"Filosofía",208,5,"Reflexiones estoicas de un emperador sobre deber y serenidad."],["Cartas a Lucilio","Séneca",65,"Filosofía",704,5,"Consejos estoicos sobre tiempo, muerte y vida buena."],["El arte de la guerra","Sun Tzu",-500,"Filosofía",112,5,"Estrategia y engaño en un tratado clásico chino."],["Tao Te Ching","Laozi",-400,"Filosofía",160,5,"Poemas breves sobre el camino, la humildad y el no actuar."],["La República","Platón",-380,"Filosofía",416,5,"Justicia, educación y la ciudad ideal en diálogo socrático."],["Apología de Sócrates","Platón",-399,"Filosofía",96,5,"Sócrates se defiende ante Atenas y acepta su condena."],["Ética a Nicómaco","Aristóteles",-340,"Filosofía",384,5,"La felicidad como vida virtuosa y práctica."],["El príncipe","Nicolás Maquiavelo",1532,"Filosofía",144,5,"Poder, fortuna y virtù en la política renacentista."],["Discurso del método","René Descartes",1637,"Filosofía",128,4,"Duda metódica y fundamento del conocimiento."],["Leviatán","Thomas Hobbes",1651,"Filosofía",736,5,"Contrato social y soberanía para evitar la guerra de todos."],["Crítica de la razón pura","Immanuel Kant",1781,"Filosofía",784,5,"Límites del conocimiento humano y condiciones de la experiencia."],["Así habló Zaratustra","Friedrich Nietzsche",1883,"Filosofía",352,5,"Superhombre, eterno retorno y crítica de valores."],["Más allá del bien y del mal","Friedrich Nietzsche",1886,"Filosofía",288,4,"Genealogía moral y filosofía a martillazos."],["El mito de Sísifo","Albert Camus",1942,"Filosofía",176,5,"El absurdo y la rebelión frente a una vida sin sentido dado."],["El ser y la nada","Jean-Paul Sartre",1943,"Filosofía",800,4,"Libertad, mala fe y conciencia en clave existencialista."],["El segundo sexo","Simone de Beauvoir",1949,"Filosofía",800,5,"Análisis fundacional de la condición de la mujer."],["Vigilar y castigar","Michel Foucault",1975,"Filosofía",352,5,"Prisión, disciplina y poder sobre los cuerpos."],["La condición humana","Hannah Arendt",1958,"Filosofía",368,5,"Labor, trabajo y acción en la vida activa."],["Teoría de la justicia","John Rawls",1971,"Filosofía",600,4,"Justicia como equidad tras el velo de ignorancia."],["El hombre en busca de sentido","Viktor Frankl",1946,"Filosofía",200,5,"Supervivencia en campos nazis y logoterapia."],["Walden","Henry David Thoreau",1854,"Filosofía",352,4,"Vida simple junto a un lago y crítica del consumo."],["El contrato social","Jean-Jacques Rousseau",1762,"Filosofía",192,4,"Voluntad general y legitimidad política."],["Sobre la libertad","John Stuart Mill",1859,"Filosofía",160,5,"Defensa de la libertad individual frente a la tiranía social."],["Manifiesto comunista","Karl Marx y Friedrich Engels",1848,"Filosofía",96,4,"Lucha de clases y crítica del capitalismo."],["El capital","Karl Marx",1867,"Filosofía",1152,5,"Análisis de mercancía, valor y acumulación capitalista."],["Hábitos atómicos","James Clear",2018,"Autoayuda",336,5,"Pequeños cambios repetidos para construir hábitos duraderos."],["El poder del ahora","Eckhart Tolle",1997,"Autoayuda",256,4,"Presencia y atención al momento presente."],["Los 7 hábitos de la gente altamente efectiva","Stephen Covey",1989,"Autoayuda",432,5,"Principios de efectividad personal y liderazgo."],["Cómo ganar amigos e influir sobre las personas","Dale Carnegie",1936,"Autoayuda",336,5,"Relaciones humanas y comunicación práctica."],["Padre rico, padre pobre","Robert Kiyosaki",1997,"Autoayuda",336,4,"Educación financiera y activos frente a pasivos."],["El monje que vendió su Ferrari","Robin Sharma",1997,"Autoayuda",224,4,"Un abogado busca sentido y equilibrio en el Himalaya."],["Inteligencia emocional","Daniel Goleman",1995,"Autoayuda",368,5,"Emociones, autocontrol y relaciones en la vida y el trabajo."],["La sutil arte de que te importe un carajo","Mark Manson",2016,"Autoayuda",224,4,"Valores, límites y responsabilidad sin optimismo vacío."],["El arte de no amargarse la vida","Rafael Santandreu",2011,"Autoayuda",368,4,"Psicología práctica para pensar con menos dramatismo."],["Tus zonas erróneas","Wayne Dyer",1976,"Autoayuda",256,4,"Superar culpa, preocupación y dependencia de aprobación."],["El hombre más rico de Babilonia","George S. Clason",1926,"Autoayuda",160,4,"Parábolas financieras sobre ahorrar e invertir."],["Piense y hágase rico","Napoleon Hill",1937,"Autoayuda",320,4,"Deseo, fe y persistencia según entrevistas a exitosos."],["La magia del orden","Marie Kondo",2011,"Autoayuda",256,4,"Ordenar la casa quedándose con lo que produce alegría."],["Deep Work","Cal Newport",2016,"Autoayuda",304,5,"Concentración profunda en un mundo de distracciones."],["Esencialismo","Greg McKeown",2014,"Autoayuda",272,4,"Hacer menos pero mejor, diciendo no a lo accesorio."],["La semana laboral de 4 horas","Timothy Ferriss",2007,"Autoayuda",416,4,"Automatizar ingresos y diseñar estilo de vida."],["El club de las 5 de la mañana","Robin Sharma",2018,"Autoayuda",416,3,"Rutina matinal para rendimiento y calma."],["Ikigai","Héctor García y Francesc Miralles",2016,"Autoayuda",192,4,"Propósito y longevidad desde la cultura japonesa."],["El poder de los hábitos","Charles Duhigg",2012,"Autoayuda",416,5,"Cómo se forman los hábitos en personas y organizaciones."],["Grit: el poder de la pasión y la perseverancia","Angela Duckworth",2016,"Autoayuda",400,4,"Perseverancia y pasión como claves del logro."],["Ficciones","Jorge Luis Borges",1944,"Literatura argentina",224,5,"Laberintos, espejos e infinitos en cuentos perfectos."],["El Aleph","Jorge Luis Borges",1949,"Literatura argentina",224,5,"Un punto que contiene todos los puntos del universo."],["El hacedor","Jorge Luis Borges",1960,"Literatura argentina",160,4,"Prosa breve, poesía y memoria en piezas esenciales."],["Rayuela","Julio Cortázar",1963,"Literatura argentina",736,5,"Novela para leer en orden o saltando, entre París y Buenos Aires."],["Bestiario","Julio Cortázar",1951,"Literatura argentina",176,5,"Cuentos fantásticos donde lo cotidiano se tuerce."],["Final del juego","Julio Cortázar",1956,"Literatura argentina",272,5,"Relatos de infancia, juego y extrañeza."],["Todos los fuegos el fuego","Julio Cortázar",1966,"Literatura argentina",208,5,"Cuentos que cruzan épocas y destinos."],["Sobre héroes y tumbas","Ernesto Sabato",1961,"Literatura argentina",480,5,"Martín y Alejandra en una Buenos Aires oscura y obsesiva."],["El túnel","Ernesto Sabato",1948,"Literatura argentina",160,5,"Juan Pablo Castel confiesa un crimen nacido de la obsesión."],["Abaddón el exterminador","Ernesto Sabato",1974,"Literatura argentina",528,4,"Apocalipsis personal y colectivo en Buenos Aires."],["Martín Fierro","José Hernández",1872,"Literatura argentina",384,5,"Poema gauchesco sobre injusticia, frontera y libertad."],["Facundo","Domingo Faustino Sarmiento",1845,"Literatura argentina",320,4,"Civilización y barbarie en la Argentina del siglo XIX."],["Don Segundo Sombra","Ricardo Güiraldes",1926,"Literatura argentina",320,4,"Un joven aprende la vida gaucha junto a Don Segundo."],["Los siete locos","Roberto Arlt",1929,"Literatura argentina",320,5,"Erdosain y una sociedad secreta en la Buenos Aires moderna."],["El juguete rabioso","Roberto Arlt",1926,"Literatura argentina",224,4,"Silvio Astier busca salir de la pobreza y la humillación."],["Boquitas pintadas","Manuel Puig",1969,"Literatura argentina",256,5,"Cartas, tangos y pueblo chico en una novela coral."],["El beso de la mujer araña","Manuel Puig",1976,"Literatura argentina",288,5,"Dos presos se cuentan películas y se transforman."],["Respiración artificial","Ricardo Piglia",1980,"Literatura argentina",224,5,"Cartas e historia argentina en una novela de ideas."],["Plata quemada","Ricardo Piglia",1997,"Literatura argentina",256,4,"Asalto, fuga y violencia basados en un hecho real."],["La ciudad ausente","Ricardo Piglia",1992,"Literatura argentina",192,4,"Una máquina cuenta historias en una Buenos Aires conspirativa."],["El entenado","Juan José Saer",1983,"Literatura argentina",208,5,"Un grumete cautivo de indios recuerda su experiencia."],["Glosa","Juan José Saer",1986,"Literatura argentina",256,4,"Una caminata y una conversación reconstruyen un cumpleaños."],["La pesquisa","Juan José Saer",1994,"Literatura argentina",176,4,"Crímenes en París y relatos en la costa santafesina."],["Distancia de rescate","Samanta Schweblin",2014,"Literatura argentina",128,5,"Una madre y un niño en un pueblo atravesado por tóxicos."],["Pájaros en la boca","Samanta Schweblin",2009,"Literatura argentina",224,4,"Cuentos inquietantes sobre familia y deseo."],["Kentukis","Samanta Schweblin",2018,"Literatura argentina",224,4,"Peluches conectados que miran la vida de sus dueños."],["Nuestra parte de noche","Mariana Enríquez",2019,"Literatura argentina",688,5,"Padre e hijo huyen de una orden oculta en la dictadura."],["Las cosas que perdimos en el fuego","Mariana Enríquez",2016,"Literatura argentina",200,5,"Cuentos de terror social y urbano argentino."],["Los peligros de fumar en la cama","Mariana Enríquez",2009,"Literatura argentina",208,4,"Relatos oscuros de adolescentes, casas y muertos."],["Cometierra","Dolores Reyes",2019,"Literatura argentina",176,5,"Una joven come tierra y ve qué pasó con desaparecidas."],["Cien años de soledad","Gabriel García Márquez",1967,"Literatura latinoamericana",432,5,"Los Buendía y Macondo en un siglo de realismo mágico."],["El amor en los tiempos del cólera","Gabriel García Márquez",1985,"Literatura latinoamericana",464,5,"Florentino espera décadas por Fermina Daza."],["Crónica de una muerte anunciada","Gabriel García Márquez",1981,"Literatura latinoamericana",128,5,"Todos sabían que matarían a Santiago Nasar."],["El otoño del patriarca","Gabriel García Márquez",1975,"Literatura latinoamericana",288,4,"Un dictador eterno se pudre en su palacio."],["Pedro Páramo","Juan Rulfo",1955,"Literatura latinoamericana",144,5,"Juan Preciado busca a su padre en un pueblo de muertos."],["El llano en llamas","Juan Rulfo",1953,"Literatura latinoamericana",176,5,"Cuentos secos de violencia y tierra en México."],["La ciudad y los perros","Mario Vargas Llosa",1963,"Literatura latinoamericana",448,5,"Cadetes en un colegio militar peruano entre violencia y honor."],["Conversación en La Catedral","Mario Vargas Llosa",1969,"Literatura latinoamericana",736,5,"Perú bajo Odría en una conversación que lo abarca todo."],["La fiesta del Chivo","Mario Vargas Llosa",2000,"Literatura latinoamericana",528,5,"La dictadura de Trujillo y el regreso de Urania."],["Los detectives salvajes","Roberto Bolaño",1998,"Literatura latinoamericana",624,5,"Poetas real visceralistas buscan a Cesárea Tinajero."],["2666","Roberto Bolaño",2004,"Literatura latinoamericana",1120,5,"Crímenes de mujeres en Santa Teresa y un escritor esquivo."],["Nocturno de Chile","Roberto Bolaño",2000,"Literatura latinoamericana",160,5,"Un cura crítico recuerda literatura y dictadura."],["Aura","Carlos Fuentes",1962,"Literatura latinoamericana",64,5,"Un historiador entra a una casa donde el tiempo se duplica."],["La muerte de Artemio Cruz","Carlos Fuentes",1962,"Literatura latinoamericana",336,5,"Un poderoso mexicano agoniza y recuerda traiciones."],["El reino de este mundo","Alejo Carpentier",1949,"Literatura latinoamericana",160,5,"Revolución haitiana y lo real maravilloso."],["Paradiso","José Lezama Lima",1966,"Literatura latinoamericana",640,4,"Formación poética de José Cemí en La Habana."],["Como agua para chocolate","Laura Esquivel",1989,"Literatura latinoamericana",256,4,"Recetas y emociones de Tita en la Revolución mexicana."],["Arráncame la vida","Ángeles Mastretta",1985,"Literatura latinoamericana",320,4,"Catalina crece junto a un cacique en Puebla."],["Del amor y otros demonios","Gabriel García Márquez",1994,"Literatura latinoamericana",192,4,"Una niña mordida por un perro y un exorcista enamorado."],["La invención de Morel","Adolfo Bioy Casares",1940,"Literatura argentina",160,5,"Un fugitivo descubre una máquina que graba la realidad."],["El sueño de los héroes","Adolfo Bioy Casares",1954,"Literatura argentina",224,4,"Un carnaval y una apuesta que se repite con peligro."],["Diario de la guerra del cerdo","Adolfo Bioy Casares",1969,"Literatura argentina",208,4,"Jóvenes persiguen a viejos en Buenos Aires."],["La regenta","Leopoldo Alas Clarín",1885,"Literatura española",944,5,"Ana Ozores entre deseo, religión y sociedad en Vetusta."],["Fortunata y Jacinta","Benito Pérez Galdós",1887,"Literatura española",1024,5,"Dos mujeres y un hombre en el Madrid del siglo XIX."],["Marianela","Benito Pérez Galdós",1878,"Literatura española",224,4,"Una joven humilde guía a un ciego que recupera la vista."],["Los pazos de Ulloa","Emilia Pardo Bazán",1886,"Literatura española",352,5,"Caciquismo y violencia en la Galicia rural."],["Niebla","Miguel de Unamuno",1914,"Literatura española",288,5,"Augusto Pérez descubre que es personaje de novela."],["San Manuel Bueno, mártir","Miguel de Unamuno",1931,"Literatura española",128,5,"Un cura querido esconde su falta de fe."],["Luces de bohemia","Ramón del Valle-Inclán",1920,"Literatura española",256,5,"Max Estrella recorre un Madrid esperpéntico de noche."],["La colmena","Camilo José Cela",1951,"Literatura española",352,5,"Madrid de posguerra en escenas entrelazadas de hambre y deseo."],["La familia de Pascual Duarte","Camilo José Cela",1942,"Literatura española",176,4,"Un campesino violento cuenta su vida antes de morir."],["Nada","Carmen Laforet",1945,"Literatura española",320,5,"Andrea llega a una Barcelona de posguerra asfixiante."],["Tiempo de silencio","Luis Martín-Santos",1962,"Literatura española",320,4,"Un médico investigador cae en la España franquista."],["El Jarama","Rafael Sánchez Ferlosio",1956,"Literatura española",384,4,"Un domingo junto al río contado con diálogo y detalle."],["Réquiem por un campesino español","Ramón J. Sender",1953,"Literatura española",112,5,"Un cura recuerda a Paco el del Molino fusilado."],["La plaça del Diamant","Mercè Rodoreda",1962,"Literatura española",256,5,"Colometa sobrevive guerra y posguerra en Barcelona."],["El corazón helado","Almudena Grandes",2007,"Literatura española",944,5,"Dos familias marcadas por la Guerra Civil se cruzan."],["Los aires difíciles","Almudena Grandes",2002,"Literatura española",608,4,"Vidas heridas se rehacen junto al mar de Cádiz."],["Soldados de Salamina","Javier Cercas",2001,"Literatura española",224,5,"Un periodista rastrea a quien salvó a Sánchez Mazas."],["Anatomía de un instante","Javier Cercas",2009,"Literatura española",464,5,"El 23-F contado desde el gesto de Adolfo Suárez."],["El invierno en Lisboa","Antonio Muñoz Molina",1987,"Literatura española",224,4,"Jazz, amor y huida entre San Sebastián y Lisboa."],["Plenilunio","Antonio Muñoz Molina",1997,"Literatura española",480,4,"Un inspector busca a un asesino de niñas en Andalucía."],["Corazón tan blanco","Javier Marías",1992,"Literatura española",320,5,"Secretos matrimoniales y escucha en una novela de estilo."],["Mañana en la batalla piensa en mí","Javier Marías",1994,"Literatura española",400,4,"Una mujer muere en brazos de un amante ocasional."],["Tu rostro mañana","Javier Marías",2002,"Literatura española",1400,5,"Espionaje, memoria y violencia en una trilogía ambiciosa."]];
 const $=id=>document.getElementById(id);
-const leer=(k)=>{try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}};
-const guardar=(k,s)=>localStorage.setItem(k,JSON.stringify([...s]));
-let favoritos=leer("libros-favoritos-v1"), leidos=leer("libros-leidos-v1");
-let soloFav=false, soloNoLeidos=false;
-
-[...new Set(LIBROS.map(l=>l.genero))].sort().forEach(g=>{
-  const o=document.createElement("option");o.value=g;o.textContent=g;$("genero").appendChild(o);
-});
-const gradientes=[["#0EA5E9","#065F46"],["#7C3AED","#0EA5E9"],["#B45309","#7F1D1D"],["#047857","#164E63"],["#BE185D","#4C1D95"],["#0369A1","#1E3A8A"]];
-const iniciales=t=>t.split(/\s+/).filter(p=>/^[A-ZÁÉÍÓÚÑ]/i.test(p)).slice(0,2).map(p=>p[0].toUpperCase()).join("");
-const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-function filtrados(){
-  const q=$("q").value.trim().toLowerCase(), g=$("genero").value, e=$("extension").value, ep=$("epoca").value;
-  return LIBROS.filter(l=>{
-    if(q && !(l.titulo+" "+l.autor+" "+l.genero).toLowerCase().includes(q)) return false;
-    if(g && l.genero!==g) return false;
-    if(e==="corto"&&l.paginas>200) return false;
-    if(e==="medio"&&(l.paginas<=200||l.paginas>400)) return false;
-    if(e==="largo"&&l.paginas<=400) return false;
-    if(ep==="clasica"&&l.anio>=1900) return false;
-    if(ep==="1900"&&(l.anio<1900||l.anio>1949)) return false;
-    if(ep==="1950"&&(l.anio<1950||l.anio>1999)) return false;
-    if(ep==="2000"&&l.anio<2000) return false;
-    if(soloFav&&!favoritos.has(l.id)) return false;
-    if(soloNoLeidos&&leidos.has(l.id)) return false;
-    return true;
-  });
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const idOf=d=>d[0]+"|"+d[2];
+let state={};
+try{state=JSON.parse(localStorage.getItem(CONFIG.key)||"{}")||{}}catch(e){state={}}
+let tab="todos", limit=60, current=[];
+function save(){try{localStorage.setItem(CONFIG.key,JSON.stringify(state))}catch(e){}}
+function st(d){return state[idOf(d)]||{}}
+function toggle(d,k){const id=idOf(d);state[id]=state[id]||{};state[id][k]=state[id][k]?0:1;if(!state[id].done&&!state[id].fav&&!state[id].want)delete state[id];save();render(false);renderStats()}
+const COLORS=["#7c3a2d","#205e63","#5b4a8a","#8a6d1d","#2f5d3a","#8a2f4b","#31567a","#6b4a2f","#4a6b2f","#704214","#3d348b","#9c3848"];
+function colorFor(g){let h=0;for(const c of g)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
+function initials(t){const w=t.replace(/^(El|La|Los|Las|Un|Una|The)\s+/i,"").split(/\s+/);return ((w[0]||"?")[0]+((w[1]||"")[0]||"")).toUpperCase()}
+function stars(r){return "★".repeat(r)+"☆".repeat(5-r)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function periodOf(y){
+ if(CONFIG.kind==="libros"){
+  if(y<1800)return "Antes de 1800"; if(y<1900)return "1800–1899"; if(y<1950)return "1900–1949"; if(y<2000)return "1950–1999"; return "2000 en adelante";
+ }
+ return Math.floor(y/10)*10+"s";
 }
-function tarjeta(l){
-  const [a,b]=gradientes[l.id%gradientes.length];
-  return `<article class="card">
-    <div class="cover" style="background:linear-gradient(135deg,${a},${b})"><span aria-hidden="true">${l.emoji}</span><b>${esc(iniciales(l.titulo))}</b></div>
-    <h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>
-    <p class="meta"><span class="tag">${esc(l.genero)}</span> · ${l.anio} · ${l.paginas} pág.</p>
-    <p class="desc">${esc(l.desc)}</p>
-    <div class="actions">
-      <button type="button" data-fav="${l.id}" aria-pressed="${favoritos.has(l.id)}">${favoritos.has(l.id)?"♥ Favorito":"♡ Favorito"}</button>
-      <button type="button" data-leido="${l.id}" aria-pressed="${leidos.has(l.id)}">${leidos.has(l.id)?"✓ Leído":"Marcar leído"}</button>
-    </div></article>`;
+function amountBucket(a){
+ if(CONFIG.kind==="libros"){ if(a<200)return "Corto: menos de 200 págs."; if(a<=400)return "200–400 págs."; if(a<=700)return "401–700 págs."; return "Largo: más de 700 págs."}
+ if(a<90)return "Menos de 90 min"; if(a<=120)return "90–120 min"; if(a<=150)return "121–150 min"; return "Más de 150 min";
 }
-function render(){
-  const lista=filtrados();
-  $("grid").innerHTML=lista.map(tarjeta).join("");
-  $("empty").hidden=lista.length>0;
-  $("stats").textContent=`${lista.length} de ${LIBROS.length} libros · ${favoritos.size} favoritos · ${leidos.size} leídos`;
+function fillSelect(el,values,allLabel){
+ el.innerHTML="";
+ const o=document.createElement("option");o.value="";o.textContent=allLabel;el.appendChild(o);
+ [...new Set(values)].forEach(v=>{const op=document.createElement("option");op.value=v;op.textContent=v;el.appendChild(op)});
 }
-document.addEventListener("click",ev=>{
-  const f=ev.target.closest("[data-fav]"), l=ev.target.closest("[data-leido]");
-  if(f){const id=+f.dataset.fav; favoritos.has(id)?favoritos.delete(id):favoritos.add(id); guardar("libros-favoritos-v1",favoritos); render();}
-  if(l){const id=+l.dataset.leido; leidos.has(id)?leidos.delete(id):leidos.add(id); guardar("libros-leidos-v1",leidos); render();}
+function initFilters(){
+ fillSelect($("fGenre"),DATA.map(d=>d[3]).sort((a,b)=>a.localeCompare(b,"es")),"Todos los géneros");
+ let periods;
+ if(CONFIG.kind==="libros")periods=["Antes de 1800","1800–1899","1900–1949","1950–1999","2000 en adelante"];
+ else periods=[...new Set(DATA.map(d=>periodOf(d[2])))].sort();
+ fillSelect($("fPeriod"),periods,CONFIG.kind==="libros"?"Todas las épocas":"Todas las décadas");
+ const buckets=CONFIG.kind==="libros"?["Corto: menos de 200 págs.","200–400 págs.","401–700 págs.","Largo: más de 700 págs."]:["Menos de 90 min","90–120 min","121–150 min","Más de 150 min"];
+ fillSelect($("fAmount"),buckets,"Cualquiera");
+ $("badgeTotal").textContent=DATA.length+" "+CONFIG.plural+" en el catálogo";
+}
+function filtered(){
+ const q=norm($("q").value.trim()),g=$("fGenre").value,p=$("fPeriod").value,a=$("fAmount").value,r=+$("fRating").value;
+ let list=DATA.filter(d=>{
+  if(q&&!(norm(d[0]).includes(q)||norm(d[1]).includes(q)))return false;
+  if(g&&d[3]!==g)return false;
+  if(p&&periodOf(d[2])!==p)return false;
+  if(a&&amountBucket(d[4])!==a)return false;
+  if(d[5]<r)return false;
+  const s=st(d);
+  if(tab==="lista"&&!(s.done||s.fav||s.want))return false;
+  if(tab==="done"&&!s.done)return false;
+  if(tab==="fav"&&!s.fav)return false;
+  if(tab==="want"&&!s.want)return false;
+  return true;
+ });
+ const sort=$("sort").value;
+ const by={rating:(x,y)=>y[5]-x[5]||x[0].localeCompare(y[0],"es"),title:(x,y)=>x[0].localeCompare(y[0],"es"),creator:(x,y)=>x[1].localeCompare(y[1],"es")||x[0].localeCompare(y[0],"es"),yearDesc:(x,y)=>y[2]-x[2],yearAsc:(x,y)=>x[2]-y[2],amountAsc:(x,y)=>x[4]-y[4],amountDesc:(x,y)=>y[4]-x[4]};
+ list.sort(by[sort]||by.rating);
+ return list;
+}
+function card(d,why){
+ const s=st(d);
+ const el=document.createElement("article");el.className="card";
+ el.innerHTML='<div class="spine" style="background:'+colorFor(d[3])+'"><div class="initials">'+esc(initials(d[0]))+'</div><div><div class="genre">'+esc(d[3])+'</div><div class="year">'+(d[2]<0?Math.abs(d[2])+" a. C.":d[2])+'</div></div></div>'
+ +'<div class="body"><h3>'+esc(d[0])+'</h3><div class="creator">'+esc(d[1])+'</div>'
+ +'<div class="meta"><span class="stars" aria-label="Valoración '+d[5]+' de 5">'+stars(d[5])+'</span> · '+d[4]+" "+CONFIG.unit+'</div>'
+ +'<p class="syn">'+esc(d[6])+'</p>'
+ +(why?'<div class="why">'+esc(why)+'</div>':"")
+ +'<div class="actions">'
+ +'<button class="small" data-k="done" aria-pressed="'+!!s.done+'">'+(s.done?"✓ ":"")+CONFIG.done+'</button>'
+ +'<button class="small" data-k="fav" aria-pressed="'+!!s.fav+'">'+(s.fav?"♥ ":"♡ ")+'Favorito</button>'
+ +'<button class="small" data-k="want" aria-pressed="'+!!s.want+'">'+(s.want?"✓ ":"")+CONFIG.want+'</button>'
+ +'<button class="small" data-reco="1">Porque me gustó este</button>'
+ +'</div></div>';
+ el.querySelectorAll("button[data-k]").forEach(b=>b.addEventListener("click",()=>toggle(d,b.dataset.k)));
+ el.querySelector("button[data-reco]").addEventListener("click",()=>showReco([d],"Porque te gustó «"+d[0]+"»"));
+ return el;
+}
+function render(resetLimit=true){
+ if(resetLimit)limit=60;
+ current=filtered();
+ const grid=$("grid");grid.innerHTML="";
+ current.slice(0,limit).forEach(d=>grid.appendChild(card(d)));
+ $("empty").hidden=current.length>0;
+ $("moreBtn").hidden=current.length<=limit;
+ $("moreBtn").textContent="Mostrar más ("+(current.length-limit)+" restantes)";
+ $("resultCount").textContent=current.length+" resultado"+(current.length===1?"":"s")+(tab==="lista"?" en tu lista":"")+" · mostrando "+Math.min(limit,current.length);
+}
+function similarity(a,b){
+ let score=0;const why=[];
+ if(a[3]===b[3]){score+=3;why.push("mismo género ("+b[3]+")")}
+ if(a[1]===b[1]){score+=5;why.push("mismo "+CONFIG.creator.toLowerCase()+": "+b[1])}
+ const diff=Math.abs(a[2]-b[2]);
+ if(diff<=10){score+=2;why.push("época cercana ("+b[2]+")")}else if(diff<=35){score+=1;why.push("época próxima")}
+ score+=b[5]/5;
+ return {score,why};
+}
+function recommendations(seeds,n=6){
+ const seedIds=new Set(seeds.map(idOf));
+ return DATA.filter(d=>!seedIds.has(idOf(d))&&!st(d).done)
+  .map(d=>{
+   let best={score:-1,why:[]};
+   seeds.forEach(s=>{const r=similarity(s,d);if(r.score>best.score)best=r});
+   return {d,score:best.score,why:best.why};
+  })
+  .sort((x,y)=>y.score-x.score||y.d[5]-x.d[5])
+  .slice(0,n);
+}
+function showReco(seeds,title){
+ const recs=recommendations(seeds);
+ $("recoPanel").hidden=false;
+ $("recoTitle").textContent="✨ "+title;
+ $("recoSub").textContent="Similitud por género, "+CONFIG.creator.toLowerCase()+" y época. Excluye los que ya marcaste como "+CONFIG.donePl.toLowerCase()+".";
+ const g=$("recoGrid");g.innerHTML="";
+ recs.forEach(r=>g.appendChild(card(r.d,"Te puede gustar: "+(r.why.join(" · ")||"buena valoración"))));
+ $("recoPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderStats(){
+ const all=DATA.map(d=>({d,s:st(d)}));
+ const done=all.filter(x=>x.s.done),fav=all.filter(x=>x.s.fav),want=all.filter(x=>x.s.want);
+ const amountDone=done.reduce((n,x)=>n+x.d[4],0);
+ const avg=(DATA.reduce((n,d)=>n+d[5],0)/DATA.length).toFixed(2).replace(".",",");
+ const pct=DATA.length?Math.round(done.length/DATA.length*100):0;
+ const amountTxt=CONFIG.kind==="libros"?amountDone.toLocaleString("es")+" págs.":Math.floor(amountDone/60)+" h "+(amountDone%60)+" min";
+ const items=[[DATA.length,CONFIG.plural+" en el catálogo"],[done.length+" ("+pct+"%)",CONFIG.donePl],[fav.length,"favoritos"],[want.length,CONFIG.want.toLowerCase()],[amountTxt,CONFIG.kind==="libros"?"páginas leídas":"tiempo visto"],[avg+" ★","valoración media"]];
+ $("stats").innerHTML=items.map(x=>'<div class="stat"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join("");
+ const counts={};DATA.forEach(d=>counts[d[3]]=(counts[d[3]]||0)+1);
+ const max=Math.max(...Object.values(counts));
+ $("genreBars").innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([g,n])=>'<div class="bar-row"><span>'+esc(g)+'</span><span class="bar"><i style="width:'+Math.round(n/max*100)+'%"></i></span><span>'+n+'</span></div>').join("");
+}
+function msg(t){$("msg").textContent=t}
+["q","fGenre","fPeriod","fAmount","fRating","sort"].forEach(id=>$(id).addEventListener("input",()=>render(true)));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+ tab=b.dataset.tab;
+ document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+ render(true);
+}));
+$("moreBtn").addEventListener("click",()=>{limit+=60;render(false)});
+$("resetBtn").addEventListener("click",()=>{$("q").value="";$("fGenre").value="";$("fPeriod").value="";$("fAmount").value="";$("fRating").value="0";$("sort").value="rating";tab="todos";document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.tab==="todos"?"true":"false"));render(true);msg("")});
+$("surprise").addEventListener("click",()=>{
+ const pool=(current.length?current:DATA).filter(d=>!st(d).done);
+ const pick=pool[Math.floor(Math.random()*pool.length)]||DATA[Math.floor(Math.random()*DATA.length)];
+ $("recoPanel").hidden=false;$("recoTitle").textContent="🎲 Sorprendeme";
+ $("recoSub").textContent="Una elección al azar"+(current.length?" entre los resultados actuales":"")+", sin repetir los ya marcados.";
+ const g=$("recoGrid");g.innerHTML="";g.appendChild(card(pick,"Salió al azar. Si no te convence, tocá Sorprendeme otra vez."));
+ $("recoPanel").scrollIntoView({behavior:"smooth",block:"start"});
 });
-["q","genero","extension","epoca"].forEach(id=>$(id).addEventListener("input",render));
-$("btnFav").addEventListener("click",e=>{soloFav=!soloFav;e.currentTarget.classList.toggle("active",soloFav);e.currentTarget.setAttribute("aria-pressed",soloFav);render();});
-$("btnNoLeidos").addEventListener("click",e=>{soloNoLeidos=!soloNoLeidos;e.currentTarget.classList.toggle("active",soloNoLeidos);e.currentTarget.setAttribute("aria-pressed",soloNoLeidos);render();});
-$("btnLimpiar").addEventListener("click",()=>{
-  $("q").value="";$("genero").value="";$("extension").value="";$("epoca").value="";
-  soloFav=soloNoLeidos=false;
-  document.querySelectorAll("#btnFav,#btnNoLeidos").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-pressed","false")});
-  $("sorpresa").className="panel";$("sorpresa").innerHTML="";render();
+$("recoFav").addEventListener("click",()=>{
+ const seeds=DATA.filter(d=>st(d).fav||st(d).done);
+ if(!seeds.length){msg("Marcá primero algún favorito o "+CONFIG.done.toLowerCase()+" y te recomiendo parecidos. Mientras tanto, probá «Sorprendeme».");return}
+ msg("");showReco(seeds,"Porque te gustaron tus favoritos");
 });
-$("btnSorpresa").addEventListener("click",()=>{
-  const base=filtrados().length?filtrados():LIBROS;
-  const noLeidos=base.filter(l=>!leidos.has(l.id));
-  const bolsa=noLeidos.length?noLeidos:base;
-  const l=bolsa[Math.floor(Math.random()*bolsa.length)];
-  const caja=$("sorpresa");
-  caja.className="panel show";
-  caja.innerHTML=`<h2 style="margin:.2rem 0">🎲 Tu lectura sorpresa</h2><div style="max-width:420px">${tarjeta(l)}</div>`;
-  caja.scrollIntoView({behavior:"smooth",block:"nearest"});
+$("exportBtn").addEventListener("click",()=>{
+ const items=DATA.filter(d=>{const s=st(d);return s.done||s.fav||s.want}).map(d=>({titulo:d[0],[CONFIG.creatorKey]:d[1],anio:d[2],genero:d[3],estado:{[CONFIG.doneKey]:!!st(d).done,favorito:!!st(d).fav,[CONFIG.wantKey]:!!st(d).want}}));
+ const blob=new Blob([JSON.stringify({app:CONFIG.title,version:1,exportado:new Date().toISOString(),items},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=CONFIG.file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+ msg("Lista exportada: "+items.length+" ítems.");
 });
-render();
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",ev=>{
+ const f=ev.target.files[0];if(!f)return;
+ f.text().then(txt=>{
+  const data=JSON.parse(txt);let n=0;
+  const apply=(title,year,s)=>{
+   const d=DATA.find(x=>x[0]===title&&String(x[2])===String(year));
+   if(!d)return;
+   state[idOf(d)]={done:s.done||s[CONFIG.doneKey]?1:0,fav:s.fav||s.favorito?1:0,want:s.want||s[CONFIG.wantKey]?1:0};
+   if(!state[idOf(d)].done&&!state[idOf(d)].fav&&!state[idOf(d)].want)delete state[idOf(d)];
+   n++;
+  };
+  if(Array.isArray(data.items))data.items.forEach(it=>apply(it.titulo,it.anio,it.estado||{}));
+  else if(data&&typeof data==="object")Object.entries(data).forEach(([k,s])=>{const i=k.lastIndexOf("|");apply(k.slice(0,i),k.slice(i+1),s||{})});
+  else throw new Error("formato");
+  save();render(false);renderStats();msg("Importación lista: "+n+" ítems reconocidos en el catálogo.");
+ }).catch(()=>msg("No pude importar ese archivo: tiene que ser el JSON exportado desde esta página."));
+ ev.target.value="";
+});
+$("clearBtn").addEventListener("click",()=>{
+ if(!Object.keys(state).length){msg("Tu lista ya está vacía.");return}
+ if(confirm("¿Borrar todas tus marcas de este navegador? Podés exportar antes si querés guardarlas.")){state={};save();render(false);renderStats();msg("Lista borrada.")}
+});
+initFilters();render(true);renderStats();
 </script>
 </body>
 </html>
