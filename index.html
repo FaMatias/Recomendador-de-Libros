@@ -1,31 +1,224 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recomendador de Libros 📚</title>
-    <h5>Fabricio Matías Toso</h5>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomendador de Libros</title>
+<meta name="description" content="Descubrí tu próxima lectura entre más de 60 libros, sin registro y sin conexión.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0B0F19;color:#E6EDF7;line-height:1.5}
+a{color:#38BDF8}header{padding:2.5rem 1rem 1rem;text-align:center;background:radial-gradient(700px 300px at 50% -50px,rgba(56,189,248,.25),transparent)}
+h1{margin:.2rem 0;font-size:clamp(1.9rem,5vw,3rem)}h1 span{color:#34D399}.sub{color:#9FB0C3;max-width:640px;margin:.5rem auto}
+main{max-width:1180px;margin:auto;padding:1rem}
+.panel{background:#121A2C;border:1px solid #22304D;border-radius:16px;padding:1rem;margin-bottom:1rem}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:.7rem}
+label{font-size:.82rem;color:#9FB0C3;display:block;margin-bottom:.25rem}
+input,select{width:100%;padding:.7rem;border-radius:10px;border:1px solid #2A3B5C;background:#0B0F19;color:#E6EDF7;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.9rem}
+button{cursor:pointer;border:1px solid #2A3B5C;background:#16233C;color:#E6EDF7;padding:.6rem 1rem;border-radius:999px;font:inherit}
+button:hover{border-color:#38BDF8}.primary{background:linear-gradient(90deg,#0284C7,#059669);border:0;font-weight:700}
+button.active{background:#0E3A4D;border-color:#38BDF8;color:#BAE6FD}
+.stats{color:#9FB0C3;font-size:.92rem}
+#sorpresa{display:none;border-color:#059669;background:linear-gradient(135deg,#10243A,#0C2B25)}
+#sorpresa.show{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.card{background:#121A2C;border:1px solid #22304D;border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.55rem}
+.cover{height:110px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;position:relative}
+.cover b{position:absolute;bottom:.45rem;right:.7rem;font-size:.8rem;letter-spacing:.12em;opacity:.9}
+.card h3{margin:0;font-size:1.08rem;line-height:1.3}.autor{color:#7DD3FC;margin:0}
+.meta{color:#9FB0C3;font-size:.86rem}.desc{color:#CBD5E1;margin:0;flex:1}
+.tag{display:inline-block;background:#162A44;color:#BAE6FD;padding:.12rem .55rem;border-radius:999px;font-size:.78rem}
+.actions{display:flex;gap:.5rem}.actions button{flex:1;padding:.5rem .4rem;font-size:.9rem}
+.empty{text-align:center;color:#9FB0C3;padding:3rem 1rem}
+footer{text-align:center;color:#7C8DA6;padding:2rem 1rem;font-size:.9rem}
+:focus-visible{outline:2px solid #38BDF8;outline-offset:2px}
+@media(max-width:800px){.controls{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.controls{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-    <div class="background-animation"></div>
-    <div class="container">
-        <h1>Encuentra tu próxima lectura 📖</h1>
-        <p>Selecciona los géneros que más te gustan y recibe recomendaciones personalizadas.</p>
-
-        <div class="dropdown-container">
-            <button id="dropdown-button">Seleccionar Géneros</button>
-            <div class="genre-selector-dropdown" id="genre-selector-dropdown">
-                </div>
-        </div>
-
-        <button id="recommend-button">Recomendar Libros</button>
-
-        <div class="recommendations-container" id="recommendations">
-        </div>
+<header>
+  <div style="font-size:2.4rem" aria-hidden="true">📚</div>
+  <h1>Recomendador de <span>Libros</span></h1>
+  <p class="sub">Más de 60 lecturas reales para explorar por género, extensión y época. Sin registro, sin llaves: tus favoritos y leídos quedan guardados en este navegador.</p>
+</header>
+<main>
+  <section class="panel" aria-label="Filtros">
+    <div class="controls">
+      <div><label for="q">Buscar título o autor</label><input id="q" type="search" placeholder="Ej.: Borges, Dune, misterio…"></div>
+      <div><label for="genero">Género</label><select id="genero"><option value="">Todos</option></select></div>
+      <div><label for="extension">Extensión</label><select id="extension">
+        <option value="">Cualquiera</option><option value="corto">Corto (hasta 200 pág.)</option>
+        <option value="medio">Medio (201–400 pág.)</option><option value="largo">Largo (más de 400 pág.)</option></select></div>
+      <div><label for="epoca">Época</label><select id="epoca">
+        <option value="">Todas</option><option value="clasica">Antes de 1900</option>
+        <option value="1900">1900–1949</option><option value="1950">1950–1999</option><option value="2000">Desde 2000</option></select></div>
     </div>
-    
-    <script src="books.js"></script>
-    <script src="script.js"></script>
+    <div class="row">
+      <button class="primary" id="btnSorpresa" type="button">🎲 Sorprendeme</button>
+      <button id="btnFav" type="button" aria-pressed="false">♥ Solo favoritos</button>
+      <button id="btnNoLeidos" type="button" aria-pressed="false">○ Solo no leídos</button>
+      <button id="btnLimpiar" type="button">Limpiar filtros</button>
+      <span class="stats" id="stats" role="status"></span>
+    </div>
+  </section>
+
+  <section class="panel" id="sorpresa" aria-live="polite"></section>
+  <section class="grid" id="grid" aria-label="Resultados"></section>
+  <p class="empty" id="empty" hidden>Ningún libro coincide con esos filtros. Probá ampliar la búsqueda.</p>
+</main>
+<footer>Catálogo local embebido · Funciona sin conexión una vez cargada la página · Favoritos y leídos en localStorage</footer>
+
+<script>
+"use strict";
+// [título, autor, género, año, páginas aprox., descripción breve propia, emoji]
+const LIBROS=[
+["Cien años de soledad","Gabriel García Márquez","Novela",1967,471,"Saga de la familia Buendía en Macondo, entre amores, guerras y prodigios.","🦋"],
+["Don Quijote de la Mancha","Miguel de Cervantes","Clásicos",1605,1072,"Un hidalgo lector de caballerías sale a desfacer entuertos con Sancho Panza.","⚔️"],
+["1984","George Orwell","Ciencia ficción",1949,328,"Un régimen totalitario vigila hasta el pensamiento de sus ciudadanos.","👁️"],
+["Rebelión en la granja","George Orwell","Clásicos",1945,112,"Fábula política sobre el poder contada con animales de granja.","🐷"],
+["Un mundo feliz","Aldous Huxley","Ciencia ficción",1932,268,"Una sociedad diseñada para el placer renuncia a la libertad y al dolor.","🧪"],
+["Fahrenheit 451","Ray Bradbury","Ciencia ficción",1953,256,"Bomberos que queman libros en una sociedad que teme las ideas.","🔥"],
+["Dune","Frank Herbert","Ciencia ficción",1965,688,"Lucha por el planeta desierto Arrakis y su especia, clave del universo.","🏜️"],
+["Fundación","Isaac Asimov","Ciencia ficción",1951,255,"Un matemático intenta acortar la caída de un imperio galáctico.","🌌"],
+["El nombre del viento","Patrick Rothfuss","Fantasía",2007,880,"Kvothe narra su paso de niño prodigio a leyenda temida.","🎵"],
+["El señor de los anillos","J. R. R. Tolkien","Fantasía",1954,1178,"Frodo y la Comunidad viajan para destruir el Anillo Único.","💍"],
+["El hobbit","J. R. R. Tolkien","Fantasía",1937,310,"Bilbo Bolsón se suma a enanos y a Gandalf en busca de un tesoro.","🐉"],
+["Juego de tronos","George R. R. Martin","Fantasía",1996,694,"Casas nobles se disputan el Trono de Hierro mientras se acerca el invierno.","👑"],
+["La sombra del viento","Carlos Ruiz Zafón","Misterio y thriller",2001,576,"Un joven barcelonés sigue la pista de un autor borrado de la historia.","🌫️"],
+["El código Da Vinci","Dan Brown","Misterio y thriller",2003,454,"Un asesinato en el Louvre abre una caza de símbolos y secretos.","🔎"],
+["Diez negritos","Agatha Christie","Misterio y thriller",1939,272,"Diez desconocidos quedan aislados en una isla y empiezan a morir.","🏝️"],
+["Asesinato en el Orient Express","Agatha Christie","Misterio y thriller",1934,256,"Poirot investiga un crimen en un tren detenido por la nieve.","🚂"],
+["El silencio de los corderos","Thomas Harris","Misterio y thriller",1988,352,"Una agente novata busca ayuda en un asesino brillante y peligroso.","🦋"],
+["Drácula","Bram Stoker","Terror",1897,418,"Cartas y diarios reconstruyen la llegada del conde a Inglaterra.","🧛"],
+["Frankenstein","Mary Shelley","Terror",1818,280,"Un científico crea vida y abandona a su criatura a su suerte.","⚡"],
+["It","Stephen King","Terror",1986,1138,"Un grupo de amigos enfrenta de adultos el mal que los marcó de niños.","🎈"],
+["El resplandor","Stephen King","Terror",1977,447,"Un hotel vacío de invierno potencia la locura de su cuidador.","🏨"],
+["Orgullo y prejuicio","Jane Austen","Romance",1813,432,"Elizabeth Bennet y el señor Darcy chocan entre orgullo y prejuicios.","💌"],
+["Jane Eyre","Charlotte Brontë","Romance",1847,500,"Una institutriz huérfana defiende su independencia y su amor.","🌿"],
+["Cumbres borrascosas","Emily Brontë","Romance",1847,416,"Amor y venganza se heredan en una casa azotada por el viento.","🌩️"],
+["Ana Karenina","León Tolstói","Clásicos",1878,864,"Pasión, familia y sociedad en la Rusia imperial.","🚉"],
+["Crimen y castigo","Fiódor Dostoievski","Clásicos",1866,671,"Un estudiante comete un crimen y se hunde en la culpa.","🪓"],
+["Los miserables","Victor Hugo","Clásicos",1862,1463,"Jean Valjean busca redención perseguido por la ley y la pobreza.","🇫🇷"],
+["Moby Dick","Herman Melville","Aventura",1851,635,"El capitán Ahab persigue obsesivamente a la ballena blanca.","🐋"],
+["La isla del tesoro","Robert Louis Stevenson","Aventura",1883,292,"Mapas, piratas y un tesoro enterrado en una isla lejana.","🏴‍☠️"],
+["Veinte mil leguas de viaje submarino","Julio Verne","Aventura",1870,448,"El capitán Nemo recorre los océanos en el Nautilus.","🦑"],
+["El conde de Montecristo","Alejandro Dumas","Aventura",1844,1276,"Traición, prisión y una venganza planeada durante años.","💎"],
+["Rayuela","Julio Cortázar","Novela",1963,600,"Novela que puede leerse en distinto orden entre París y Buenos Aires.","🧩"],
+["Ficciones","Jorge Luis Borges","Novela",1944,203,"Cuentos de laberintos, espejos y bibliotecas infinitas.","📖"],
+["El Aleph","Jorge Luis Borges","Novela",1949,224,"Relatos donde el infinito cabe en un punto o en un instante.","✨"],
+["Pedro Páramo","Juan Rulfo","Novela",1955,124,"Un hijo busca a su padre en un pueblo habitado por murmullos.","🌵"],
+["La casa de los espíritus","Isabel Allende","Novela",1982,433,"Tres generaciones de mujeres en un país sacudido por la política.","🏠"],
+["Como agua para chocolate","Laura Esquivel","Romance",1989,246,"Recetas y emociones se mezclan en una historia de amor prohibido.","🍫"],
+["El amor en los tiempos del cólera","Gabriel García Márquez","Romance",1985,348,"Un amor espera más de medio siglo para volver a intentarlo.","❤️"],
+["La tregua","Mario Benedetti","Romance",1960,192,"Diario íntimo de un viudo que vuelve a enamorarse tarde.","📓"],
+["El túnel","Ernesto Sabato","Novela",1948,160,"Un pintor confiesa el crimen que nació de su obsesión.","🕳️"],
+["Sobre héroes y tumbas","Ernesto Sabato","Novela",1961,512,"Buenos Aires, una familia decadente y una historia de amor oscura.","🌃"],
+["Los detectives salvajes","Roberto Bolaño","Novela",1998,609,"Poetas jóvenes buscan a una escritora desaparecida en México.","🔦"],
+["2666","Roberto Bolaño","Novela",2004,1119,"Crímenes, literatura y desierto en una novela monumental póstuma.","🌵"],
+["Sapiens","Yuval Noah Harari","Ensayo",2011,443,"Cómo el Homo sapiens pasó de animal menor a dominar el planeta.","🧠"],
+["Homo Deus","Yuval Noah Harari","Ensayo",2015,448,"Qué podría buscar la humanidad tras vencer hambre, peste y guerra.","🤖"],
+["Breve historia del tiempo","Stephen Hawking","Ensayo",1988,256,"El universo explicado para lectores sin formación científica.","🔭"],
+["El gen egoísta","Richard Dawkins","Ensayo",1976,360,"La evolución mirada desde los genes y sus estrategias.","🧬"],
+["Pensar rápido, pensar despacio","Daniel Kahneman","Ensayo",2011,499,"Dos sistemas mentales explican aciertos y sesgos al decidir.","💭"],
+["El principito","Antoine de Saint-Exupéry","Clásicos",1943,96,"Un piloto conoce a un niño llegado de un asteroide diminuto.","🌹"],
+["El alquimista","Paulo Coelho","Novela",1988,208,"Un pastor andaluz viaja en busca de un tesoro y de su leyenda.","🐑"],
+["El diario de Ana Frank","Ana Frank","Biografía",1947,283,"Diario de una adolescente escondida durante la ocupación nazi.","🕯️"],
+["Steve Jobs","Walter Isaacson","Biografía",2011,656,"Vida del cofundador de Apple, genio y personaje difícil.","🍎"],
+["Yo soy Malala","Malala Yousafzai","Biografía",2013,320,"Una joven defiende la educación de las niñas pese al atentado talibán.","🎓"],
+["La ladrona de libros","Markus Zusak","Novela",2005,552,"La Muerte narra la historia de una niña que roba libros en la guerra.","📕"],
+["El niño con el pijama de rayas","John Boyne","Novela",2006,216,"Amistad infantil a ambos lados de la alambrada de un campo nazi.","👦"],
+["Matar a un ruiseñor","Harper Lee","Novela",1960,336,"Una niña mira el racismo de su pueblo y la defensa de su padre abogado.","🐦"],
+["El gran Gatsby","F. Scott Fitzgerald","Clásicos",1925,180,"Fiestas, riqueza y un amor imposible en los años veinte.","🥂"],
+["En el camino","Jack Kerouac","Novela",1957,307,"Viajes, jazz y carretera en la América beat.","🛣️"],
+["El coronel no tiene quien le escriba","Gabriel García Márquez","Novela",1961,112,"Un coronel retirado espera una pensión que nunca llega.","✉️"],
+["La metamorfosis","Franz Kafka","Clásicos",1915,96,"Gregorio Samsa despierta convertido en un insecto monstruoso.","🪲"],
+["El extranjero","Albert Camus","Clásicos",1942,159,"Un hombre indiferente comete un crimen bajo el sol de Argel.","☀️"],
+["Ulises","James Joyce","Clásicos",1922,730,"Un día entero en Dublín contado con todas las técnicas narrativas.","🇮🇪"],
+["Guerra y paz","León Tolstói","Clásicos",1869,1225,"Familias aristocráticas rusas entre salones y batallas napoleónicas.","🎖️"],
+["Harry Potter y la piedra filosofal","J. K. Rowling","Fantasía",1997,309,"Un niño descubre que es mago y entra a Hogwarts.","🪄"],
+["Las crónicas de Narnia: El león, la bruja y el armario","C. S. Lewis","Fantasía",1950,206,"Cuatro hermanos cruzan un armario hacia un reino helado.","🦁"],
+["Neuromante","William Gibson","Ciencia ficción",1984,271,"Un hacker caído en desgracia acepta un último trabajo imposible.","💾"],
+["Los juegos del hambre","Suzanne Collins","Ciencia ficción",2008,374,"Katniss se ofrece voluntaria para un espectáculo mortal televisado.","🏹"],
+["El marciano","Andy Weir","Ciencia ficción",2011,384,"Un astronauta solo en Marte improvisa para sobrevivir.","🚀"],
+["Proyecto Hail Mary","Andy Weir","Ciencia ficción",2021,476,"Un profesor despierta sin memoria en una nave que debe salvar la Tierra.","🛸"],
+["La chica del tren","Paula Hawkins","Misterio y thriller",2015,395,"Una pasajera obsesionada con una casa presencia algo inquietante.","🚆"],
+["Perdida","Gillian Flynn","Misterio y thriller",2012,432,"La desaparición de una esposa convierte al marido en sospechoso.","💍"]
+].map((b,i)=>({id:i,titulo:b[0],autor:b[1],genero:b[2],anio:b[3],paginas:b[4],desc:b[5],emoji:b[6]}));
+
+const $=id=>document.getElementById(id);
+const leer=(k)=>{try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return new Set()}};
+const guardar=(k,s)=>localStorage.setItem(k,JSON.stringify([...s]));
+let favoritos=leer("libros-favoritos-v1"), leidos=leer("libros-leidos-v1");
+let soloFav=false, soloNoLeidos=false;
+
+[...new Set(LIBROS.map(l=>l.genero))].sort().forEach(g=>{
+  const o=document.createElement("option");o.value=g;o.textContent=g;$("genero").appendChild(o);
+});
+const gradientes=[["#0EA5E9","#065F46"],["#7C3AED","#0EA5E9"],["#B45309","#7F1D1D"],["#047857","#164E63"],["#BE185D","#4C1D95"],["#0369A1","#1E3A8A"]];
+const iniciales=t=>t.split(/\s+/).filter(p=>/^[A-ZÁÉÍÓÚÑ]/i.test(p)).slice(0,2).map(p=>p[0].toUpperCase()).join("");
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function filtrados(){
+  const q=$("q").value.trim().toLowerCase(), g=$("genero").value, e=$("extension").value, ep=$("epoca").value;
+  return LIBROS.filter(l=>{
+    if(q && !(l.titulo+" "+l.autor+" "+l.genero).toLowerCase().includes(q)) return false;
+    if(g && l.genero!==g) return false;
+    if(e==="corto"&&l.paginas>200) return false;
+    if(e==="medio"&&(l.paginas<=200||l.paginas>400)) return false;
+    if(e==="largo"&&l.paginas<=400) return false;
+    if(ep==="clasica"&&l.anio>=1900) return false;
+    if(ep==="1900"&&(l.anio<1900||l.anio>1949)) return false;
+    if(ep==="1950"&&(l.anio<1950||l.anio>1999)) return false;
+    if(ep==="2000"&&l.anio<2000) return false;
+    if(soloFav&&!favoritos.has(l.id)) return false;
+    if(soloNoLeidos&&leidos.has(l.id)) return false;
+    return true;
+  });
+}
+function tarjeta(l){
+  const [a,b]=gradientes[l.id%gradientes.length];
+  return `<article class="card">
+    <div class="cover" style="background:linear-gradient(135deg,${a},${b})"><span aria-hidden="true">${l.emoji}</span><b>${esc(iniciales(l.titulo))}</b></div>
+    <h3>${esc(l.titulo)}</h3><p class="autor">${esc(l.autor)}</p>
+    <p class="meta"><span class="tag">${esc(l.genero)}</span> · ${l.anio} · ${l.paginas} pág.</p>
+    <p class="desc">${esc(l.desc)}</p>
+    <div class="actions">
+      <button type="button" data-fav="${l.id}" aria-pressed="${favoritos.has(l.id)}">${favoritos.has(l.id)?"♥ Favorito":"♡ Favorito"}</button>
+      <button type="button" data-leido="${l.id}" aria-pressed="${leidos.has(l.id)}">${leidos.has(l.id)?"✓ Leído":"Marcar leído"}</button>
+    </div></article>`;
+}
+function render(){
+  const lista=filtrados();
+  $("grid").innerHTML=lista.map(tarjeta).join("");
+  $("empty").hidden=lista.length>0;
+  $("stats").textContent=`${lista.length} de ${LIBROS.length} libros · ${favoritos.size} favoritos · ${leidos.size} leídos`;
+}
+document.addEventListener("click",ev=>{
+  const f=ev.target.closest("[data-fav]"), l=ev.target.closest("[data-leido]");
+  if(f){const id=+f.dataset.fav; favoritos.has(id)?favoritos.delete(id):favoritos.add(id); guardar("libros-favoritos-v1",favoritos); render();}
+  if(l){const id=+l.dataset.leido; leidos.has(id)?leidos.delete(id):leidos.add(id); guardar("libros-leidos-v1",leidos); render();}
+});
+["q","genero","extension","epoca"].forEach(id=>$(id).addEventListener("input",render));
+$("btnFav").addEventListener("click",e=>{soloFav=!soloFav;e.currentTarget.classList.toggle("active",soloFav);e.currentTarget.setAttribute("aria-pressed",soloFav);render();});
+$("btnNoLeidos").addEventListener("click",e=>{soloNoLeidos=!soloNoLeidos;e.currentTarget.classList.toggle("active",soloNoLeidos);e.currentTarget.setAttribute("aria-pressed",soloNoLeidos);render();});
+$("btnLimpiar").addEventListener("click",()=>{
+  $("q").value="";$("genero").value="";$("extension").value="";$("epoca").value="";
+  soloFav=soloNoLeidos=false;
+  document.querySelectorAll("#btnFav,#btnNoLeidos").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-pressed","false")});
+  $("sorpresa").className="panel";$("sorpresa").innerHTML="";render();
+});
+$("btnSorpresa").addEventListener("click",()=>{
+  const base=filtrados().length?filtrados():LIBROS;
+  const noLeidos=base.filter(l=>!leidos.has(l.id));
+  const bolsa=noLeidos.length?noLeidos:base;
+  const l=bolsa[Math.floor(Math.random()*bolsa.length)];
+  const caja=$("sorpresa");
+  caja.className="panel show";
+  caja.innerHTML=`<h2 style="margin:.2rem 0">🎲 Tu lectura sorpresa</h2><div style="max-width:420px">${tarjeta(l)}</div>`;
+  caja.scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+render();
+</script>
 </body>
 </html>
